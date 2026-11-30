@@ -810,6 +810,12 @@ function isoToTh(iso){ const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2
 // ช่องวันที่ไทยทั้งระบบ: พิมพ์ตัวเลขล้วน (01012569) ใส่ / ให้อัตโนมัติ + ปุ่ม 📅 เลือกจากปฏิทิน
 const THD_SEL = 'input[placeholder^="วว/ดด/ปปปป"]:not([data-d]), input.thd:not([data-d])';
 // กุญแจสต็อก: รหัสสินค้าเดียวกัน = สต็อกเดียวกัน (ไม่แยกลูกค้า/สาขา) · ไม่มีรหัส → ลูกค้า + ชื่อสินค้า
+// งานตัดสต็อกล้วน (ยอดยกมาครอบคลุมยอดสั่งผลิต ไม่มีการพิมพ์/ไดคัท) → สถานะแสดง "(ใช้สต็อก)" แทน "ยังไม่เริ่ม" และไม่เข้าคิวเครื่อง
+function stockOnlyFix(r, w){ if (!r) return r; const carry = +(r.carry_forward_qty ?? w?.carry_forward_qty) || 0, oq = +(r.order_qty ?? w?.order_qty) || 0;
+  if (!(carry > 0 && oq > 0 && carry >= oq) || +r.print_qty > 0 || +r.diecut_qty > 0 || !/^ยังไม่เริ่ม$|^-?$/.test(r.print_status || '-') || !/^ยังไม่เริ่ม$|^-?$/.test(r.diecut_status || '-')) return r;
+  r.stock_only = true; r.print_status = '(ใช้สต็อก)'; r.diecut_status = '(ใช้สต็อก)';
+  if (!r.qc_status || r.qc_status === '-') r.qc_status = r.closed ? 'ส่งจากสต็อกแล้ว' : +r.stock_ship_qty > 0 ? 'ส่งจากสต็อก' : 'ใช้สต็อก · พร้อมส่ง';
+  return r; }
 function stockKey(r){ const c = String(r.product_code || '').trim().toLowerCase(); return c ? 'C:' + c : 'N:' + String(r.customer_name || '').trim() + '|' + String(r.product_name || '').trim(); }
 function thdMask(el){ const d = el.value.replace(/\D/g, '').slice(0, 8); const v = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
   if (v !== el.value) el.value = v; el.classList.toggle('bad', v.length === 10 && !thToIso(v)); }
@@ -979,6 +985,7 @@ const Demo = {
         cancelled: !!w.cancelled, ready_qty: ready, backlog_qty: w.cancelled ? 0 : Math.max(0, N(w.order_qty) - ready),
         stock_ship_qty: shipS, stock_qty: ready - (w.closed ? N(w.order_qty) : shipS) - N(w.reduce_qty) - N(w.stock_cut_qty) };
     });
+    rows.forEach(r => stockOnlyFix(r));
     const tot = {}; rows.forEach(r => { const k = stockKey(r); tot[k] = (tot[k] || 0) + r.stock_qty; });
     rows.forEach(r => r.stock_total = tot[stockKey(r)]);
     return rows.sort((a,b) => b.job_ticket.localeCompare(a.job_ticket));
@@ -1212,7 +1219,7 @@ const Live = {
     if (onlyStock) q = q.neq('stock_qty', 0);
     s = (s||'').replace(/[,()%]/g, ' ').trim();
     if (s) q = q.or(`job_ticket.ilike.%${s}%,customer_name.ilike.%${s}%,product_name.ilike.%${s}%`);
-    return this.chk(await q);
+    return this.chk(await q).map(r => stockOnlyFix(r));
   },
   async fetchAll(table, cols, order){
     const out = []; for (let from = 0; ; from += 1000) {
@@ -1267,10 +1274,11 @@ const Live = {
       safe(() => this.pageAll(() => this.sb.from('so_items').select('id,so_no,line,product_code,product_name,qty,unit,price,due_date,item_type,cancelled,delivered_qty,job_ticket').order('id'))),
       safe(() => this.pageAll(() => this.sb.from('fc_po').select('*').order('id'))),
       safe(() => this.pageAll(() => this.sb.from('deliveries').select('*').order('id'))),
-      this.pageAll(() => this.sb.from('work_orders').select('job_ticket,customer_name,product_name,product_code,po_no,so_no,order_qty,due_date,doc_date,cancelled,closed').order('job_ticket')),
+      this.pageAll(() => this.sb.from('work_orders').select('job_ticket,customer_name,product_name,product_code,po_no,so_no,order_qty,due_date,doc_date,cancelled,closed,carry_forward_qty').order('job_ticket')),
       this.pageAll(() => this.sb.from('v_job_progress').select('job_ticket,ready_qty,eff_qc,print_status,diecut_status,qc_status,stock_qty,last_qc_at,last_prod_at,pending_scans').order('job_ticket')),
       this.pageAll(() => this.sb.from('ship_close').select('*').order('key')),
       safe(() => this.pageAll(() => this.sb.from('customers').select('code,short_name').order('code')))]);
+    const Wm = new Map(wo.map(w => [w.job_ticket, w])); prog.forEach(r => { const w = Wm.get(r.job_ticket); if (w) { r.closed = w.closed; stockOnlyFix(r, w); } });
     return {so_h, so_i, fc, dl, wo, prog, close, cust}; },
   async shipClose(row){ this.chk(await this.sb.from('ship_close').upsert({...row, closed_at: new Date().toISOString()}, {onConflict: 'key'})); },
   async shipReopen(key){ this.chk(await this.sb.from('ship_close').delete().eq('key', key)); },
@@ -1364,8 +1372,8 @@ const Live = {
   async progressAll(){ return this.pageAll(() => this.sb.from('v_job_progress').select('job_ticket,customer_name,product_name,product_code,machine,printer,diecutter,paper_type,paper_code,eff_prod,eff_qc,waste_qty,order_qty,cancelled,closed').order('job_ticket')); },
   async kpiJobs(){ const [p, w] = await Promise.all([
       this.pageAll(() => this.sb.from('v_job_progress').select('job_ticket,customer_name,product_name,product_code,machine,order_qty,due_date,closed,cancelled,created_at,eff_prod,eff_qc,print_status,diecut_status,qc_status,last_prod_at,last_qc_at,ready_qty,backlog_qty,stock_qty').order('job_ticket')),
-      this.pageAll(() => this.sb.from('work_orders').select('job_ticket,doc_date,due_note').order('job_ticket'))]);
-    const m = new Map(w.map(x => [x.job_ticket, x])); p.forEach(r => { const x = m.get(r.job_ticket); r.doc_date = x?.doc_date || null; r.due_note = x?.due_note || null; }); return p; },
+      this.pageAll(() => this.sb.from('work_orders').select('job_ticket,doc_date,due_note,carry_forward_qty').order('job_ticket'))]);
+    const m = new Map(w.map(x => [x.job_ticket, x])); p.forEach(r => { const x = m.get(r.job_ticket); r.doc_date = x?.doc_date || null; r.due_note = x?.due_note || null; stockOnlyFix(r, x); }); return p; },
   async kpiLogs(from, to){ const a = from + 'T00:00:00+07:00', b = to + 'T23:59:59.999+07:00', sel = 'id,source,job_ticket,employee_name,status,qty,note,logged_at';
     const [prod, qc] = await Promise.all([this.pageAll(() => this.sb.from('production_logs').select('*').gte('logged_at', a).lte('logged_at', b).order('id')),
       this.pageAll(() => this.sb.from('qc_logs').select(sel).gte('logged_at', a).lte('logged_at', b).order('id'))]);
@@ -1396,7 +1404,7 @@ const Live = {
     return {logs: L, wo};
   },
   async woBrief(jobs){ const out = []; for (let k = 0; k < jobs.length; k += 150) out.push(...this.chk(await this.sb.from('work_orders').select('job_ticket,customer_name,product_name,machine,diecut_machine').in('job_ticket', jobs.slice(k, k + 150)))); return out; },
-  async progressOpen(){ return this.pageAll(() => this.sb.from('v_job_progress').select('*').eq('closed', false).eq('cancelled', false).order('job_ticket')); },
+  async progressOpen(){ return (await this.pageAll(() => this.sb.from('v_job_progress').select('*').eq('closed', false).eq('cancelled', false).order('job_ticket'))).map(r => stockOnlyFix(r)); },
   async subconList(){ const C = 'job_ticket,customer_name,product_name,po_no,due_date,order_qty,closed,subcon_vendor,subcon_steps,subcon_sent,subcon_due,subcon_back,subcon_cost,subcon_bill,subcon', Q = cols => this.pageAll(() => this.sb.from('work_orders').select(cols).eq('subcon', true).not('cancelled', 'is', true).order('job_ticket'));
     try { return await Q(C + ',subcon_out_qty,subcon_out_rolls,subcon_back_qty,subcon_back_rolls'); } catch { try { return await Q(C); } catch { return []; } } },
   async queueWo(){ return this.pageAll(() => this.sb.from('work_orders').select('job_ticket,total_m,run_m,repeat_mm,across,die_rows,run_div,diecut_machine').not('closed', 'is', true).order('job_ticket')); },
@@ -3648,7 +3656,7 @@ const MachineDash = {
     const by = m => pick.filter(r => (r.machine || '(ไม่ระบุเครื่อง)') === m);
     if (pick.some(r => !r.machine)) machines.push('(ไม่ระบุเครื่อง)');
     const pct = r => { const o = +r.order_qty || 0, d = Math.max(+r.prod_qty || 0, +r.print_qty || 0); return o ? Math.min(100, Math.round(d / o * 100)) : 0; };
-    const stc = v => /ปั๊มเปล่า/.test(v || '') ? 'st-ok2' : isPause(v) ? 'st-pause' : /กำลัง|ทยอย/.test(v || '') ? 'st-run' : /ยังไม่เริ่ม/.test(v || '') ? 'st-no' : 'st-ok';
+    const stc = v => /ปั๊มเปล่า|ใช้สต็อก/.test(v || '') ? 'st-ok2' : isPause(v) ? 'st-pause' : /กำลัง|ทยอย/.test(v || '') ? 'st-run' : /ยังไม่เริ่ม/.test(v || '') ? 'st-no' : 'st-ok';
     const bar = p => p >= 100 ? 'b100' : p >= 75 ? 'b75' : p >= 50 ? 'b50' : p >= 25 ? 'b25' : 'b0';
     const card = m => { const js = by(m).sort((a, b) => (isRun(b) - isRun(a)) || (isP(b) - isP(a))), run = rows.filter(r => (r.machine || '(ไม่ระบุเครื่อง)') === m && isRun(r)).length, pz = rows.filter(r => (r.machine || '(ไม่ระบุเครื่อง)') === m && isP(r)).length, q = rows.filter(r => (r.machine || '(ไม่ระบุเครื่อง)') === m && isQueue(r)).length;
       return `<div class="md-card ${run ? 'busy' : 'idle'}"><div class="md-h"><b>${esc(m)}</b><span class="md-badge">${run ? `🟢 กำลังทำ ${run} งาน` : '⚪ ว่าง'}${pz ? ` · ⏸ พัก ${pz} งาน` : ''}</span></div>
@@ -5239,7 +5247,7 @@ const QueuePlan = {
   DEF: {hours: 8, ot: 0, startH: 8, endH: 17, speed: 50, setup: 60, m: {}, order: {}},
   cfg: null, rows: [], mode: store.get('vp_q_mode', 'print'), f: store.get('vp_q_f', {orient: 'landscape', fs: 9, font: 'Tahoma', band: 'on'}),
   MODES: {print: ['🖨 เครื่องพิมพ์', 'พิมพ์'], die: ['✂️ เครื่องไดคัท', 'ไดคัท'], qc: ['📦 รอ QC / แพ็ค', 'QC']},
-  isRun: r => /กำลัง|ทยอย/.test(r._st ?? r.print_status ?? ''), isPause: r => isPause(r._st ?? r.print_status), printDone: r => /เสร็จ|ปั๊มเปล่า/.test(r.print_status || ''),
+  isRun: r => /กำลัง|ทยอย/.test(r._st ?? r.print_status ?? ''), isPause: r => isPause(r._st ?? r.print_status), printDone: r => /เสร็จ|ปั๊มเปล่า|ใช้สต็อก/.test(r.print_status || ''),
   dieDone: r => /เสร็จ/.test(r.diecut_status || ''), qcDone: r => /^เสร็จ|สุดท้าย/.test(r.qc_status || ''),
   mc(m){ const c = this.cfg.m[m] || {}, a0 = this.avg?.get(m), a = a0?.n >= 3 ? a0 : null;   // ความเร็ว: ตั้งเองรายเครื่อง → ค่าเฉลี่ยจริงจากช่าง → ค่าเริ่มต้น
     return {speed: +c.speed || (a ? Math.round(a.avg) : 0) || +this.cfg.speed || 50, src: +c.speed ? 'set' : a ? 'avg' : 'def', n: a?.n || 0, mpm: !!c.mpm, setup: c.setup === 0 || c.setup ? +c.setup : +this.cfg.setup || 0}; },
@@ -5254,7 +5262,7 @@ const QueuePlan = {
     const subHas = (j, re) => { const w = sc.get(j); return !!w && subSteps(w).some(x => re.test(x)); }, back = j => !!sc.get(j)?.subcon_back;
     const mk = (r, done, st, m) => { const w = wm.get(r.job_ticket) || {}, tot = +w.total_m || +w.run_m || 0, o = +r.order_qty || 0, d = Math.max(+done || 0, 0), frac = o ? Math.max(0, 1 - d / o) : 1;
       return {...r, _m: m || '(ไม่ระบุเครื่อง)', _st: st || '', _tot: tot, _left: Math.round(tot * frac), _pct: o ? Math.min(100, Math.round(d / o * 100)) : 0, _rp: +w.repeat_mm || 0, _dv: +w.run_div || 1000, _dm: w.diecut_machine}; };
-    const open = P.filter(r => !r.closed && !r.cancelled && !this.qcDone(r));
+    const open = P.filter(r => !r.closed && !r.cancelled && !this.qcDone(r) && !r.stock_only);
     if (md === 'print') this.rows = open.filter(r => !subHas(r.job_ticket, /พิมพ์|ทั้งงาน/) && !this.printDone(r)).map(r => mk(r, r.print_qty, r.print_status, r.machine));
     else if (md === 'die') this.rows = open.filter(r => { const w = wm.get(r.job_ticket) || {};
         return w.diecut_machine && w.diecut_machine !== r.machine && !this.dieDone(r) && !subHas(r.job_ticket, /ไดคัท|ทั้งงาน/) && (this.printDone(r) || +r.print_qty > 0 || /กำลัง|ทยอย/.test(r.print_status || '') || (subHas(r.job_ticket, /พิมพ์/) && back(r.job_ticket))); })
@@ -6318,7 +6326,7 @@ const Office = {
   drawProgress(){
     this.pfil ||= {};
     const rows = this.pFiltered(), C = this.PCOLS;
-    const stc = v => /ปั๊มเปล่า/.test(v) ? 'c-ok2' : isPause(v) ? 'c-pause' : /เสร็จ|จบ JOB/.test(v) ? 'c-ok' : /กำลัง|ทยอย|ส่ง QC|ปรู๊ฟ/.test(v) ? 'c-run' : /ยังไม่เริ่ม/.test(v) ? 'c-no' : '';
+    const stc = v => /ปั๊มเปล่า|ใช้สต็อก/.test(v) ? 'c-ok2' : isPause(v) ? 'c-pause' : /เสร็จ|จบ JOB/.test(v) ? 'c-ok' : /กำลัง|ทยอย|ส่ง QC|ปรู๊ฟ/.test(v) ? 'c-run' : /ยังไม่เริ่ม/.test(v) ? 'c-no' : '';
     const ed = (r, c) => `<input class="ed" data-j="${esc(r.job_ticket)}" data-f="${c}" value="${r[c] === null || r[c] === undefined ? '' : (c === 'track_note' ? esc(r[c]) : fmtN(r[c]))}" ${c === 'track_note' ? '' : 'inputmode="decimal"'}>`;
     const cell = (r, [k, , t, band]) => {
       const num = ['num','pct'].includes(t) || (t === 'ed' && k !== 'track_note') ? ' num' : '';
