@@ -967,7 +967,8 @@ const Demo = {
   calc(){   // เลียนแบบ v_job_progress ใน Supabase
     const d = this.db(), N = x => +x || 0, last = arr => arr[arr.length - 1];
     const rows = d.wo.map(w => {
-      const pl = d.prod_logs.filter(l => l.job_ticket === w.job_ticket); let ql = d.qc_logs.filter(l => l.job_ticket === w.job_ticket);
+      const byT = (a, b) => String(a.logged_at || '').localeCompare(String(b.logged_at || '')) || (a.id - b.id);   // ลำดับตามเวลาสแกน
+      const pl = d.prod_logs.filter(l => l.job_ticket === w.job_ticket).sort(byT); let ql = d.qc_logs.filter(l => l.job_ticket === w.job_ticket).sort(byT);
       const pr = pl.filter(l => l.step === 'พิมพ์'), dc = pl.filter(l => l.step === 'ไดคัท');
       const sum = a => a.reduce((s,l) => s + N(l.qty), 0);
       const qlS = ql.filter(l => l.status === 'ส่งจากสต็อก'); ql = ql.filter(l => l.status !== 'ส่งจากสต็อก');
