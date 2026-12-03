@@ -6117,11 +6117,12 @@ const Office = {
           <button class="tab" data-t="boss" style="--tc:#0f766e">📊 ภาพรวม</button>
           <button class="tab" data-t="reports" style="--tc:#15803d">📈 รายงาน</button>
           <button class="tab" data-t="paper" style="--tc:#a21caf">📦 สั่งกระดาษ</button>
+          <button class="tab" data-t="ship" style="--tc:#0d9488">🚚 จัดส่ง</button>
           ${this.viewer ? '' : `<a class="tab" href="${location.pathname}" style="--tc:#475569;text-decoration:none">🏠 ระบบเต็ม</a>`}
         </nav>
         <div class="who"><span class="who-u" title="${esc(s.email)}">👤 ${esc(String(s.email).split('@')[0])}${this.viewer ? ' <small>(ดูอย่างเดียว)</small>' : ''}</span>${USE_DEMO ? '' : '<button class="btn ghost sm" id="logout">ออก</button>'}</div>
       </div></div><div class="page" id="page"></div>`;
-    this.boss = true;
+    this.boss = true; this.bossTabs = ['boss', 'reports', 'paper', 'ship'];
     document.querySelectorAll('.tab[data-t]').forEach(b => b.onclick = () => this.go(b.dataset.t));
     $('#logout')?.addEventListener('click', async () => { await API.logout(); location.reload(); });
     $('#logoHome').onclick = () => this.go('boss');
