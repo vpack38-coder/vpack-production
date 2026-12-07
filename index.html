@@ -1505,6 +1505,7 @@ async function renderScan(dept, job){
       <div class="prod">${esc(info.product_name)}</div>
       <div class="meta"><span>ยอดสั่งผลิต <b>${fmtN(info.order_qty)}</b></span>${info.machine ? `<span>เครื่อง <b>${esc(info.machine)}</b></span>` : ''}${info.due_date ? `<span>กำหนดส่ง <b>${fmtD(info.due_date)}</b></span>` : ''}</div>
     </div>
+    ${dept === 'qc' && !info.cancelled ? `<a class="btn ghost block" style="margin:0 0 12px;text-decoration:none;text-align:center" href="qc.html?m=1&job=${encodeURIComponent(info.job_ticket)}">📋 กรอกใบบันทึก QC (ตรวจคุณภาพ)</a>` : ''}
     ${info.closed ? `<div class="err">${info.cancelled ? 'JOB นี้ถูกยกเลิกแล้ว' : 'JOB นี้ปิดแล้ว'} บันทึกเพิ่มไม่ได้ ติดต่อออฟฟิศ</div>` : `
     <div class="sec"><h2>${num()} ชื่อ${dept==='prod'?'ช่างฝ่ายผลิต':'พนักงาน QC'} <span class="req">*</span></h2>
       <div class="chips" id="empChips">${info.employees.map(e => `<button class="chip" data-v="${esc(e)}">${esc(e)}</button>`).join('')}<button class="chip" data-v="__other">อื่นๆ</button></div>
@@ -5763,6 +5764,7 @@ const HomePage = {
       { k:'ship',    ic:'🚚', c:'#0f766e', t:'จัดส่ง (ค้างส่งตาม PO / สต็อก)', go:() => Office.go('ship') } ]},
     { g:'การผลิต / QC', items:[
       { k:'inbox',   ic:'📲', c:'#c25a00', t:'ตรวจข้อมูลสแกน', badge:'pending', go:() => Office.go('inbox') },
+      { k:'qcrec',   ic:'🔬', c:'#0e6ba8', t:'บันทึก QC / ออก COA', go:() => window.open(location.origin + location.pathname.replace(/[^/]*$/, '') + 'qc.html', '_blank') },
       { k:'oscan',   ic:'📝', c:'#9a3412', t:'บันทึกยอดแทนช่าง (สแกนย้อนหลัง)', go:() => Office.go('oscan') },
       { k:'slink',   ic:'🔗', c:'#5b4fc4', t:'ส่งลิงก์สแกนให้ช่าง (ไม่มี QR)', go:() => ScanLink.open() },
       { k:'daysum',  ic:'📋', c:'#06a34b', t:'สรุปงานประจำวัน (ส่ง LINE)', go:() => DaySum.open() },
