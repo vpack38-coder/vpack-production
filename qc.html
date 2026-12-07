@@ -71,7 +71,8 @@ input:focus,select:focus,.ce:focus{outline:1px solid var(--g);background:#f3faf1
 .logo:hover{outline:1px dashed #8fc283}
 .logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .pm .logo{outline:0!important}
-.co input{border:0}
+.co input{border:0;cursor:default}.co input:focus{outline:0;background:none}
+.co .ad{line-height:1.25}
 .co .n1{font-size:12.5px;font-weight:bold}.co .n2{font-size:10.5px;font-weight:bold;color:#333}.co .ad{font-size:9.5px;color:#444;min-height:15px;padding-top:0;padding-bottom:0}
 .docno{font-size:10px;border:1px solid var(--line);padding:4px 6px}
 .docno div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:baseline}.docno div span{white-space:nowrap}.docno input{padding-left:2px;text-align:right}
@@ -124,6 +125,9 @@ tr.hide{display:none}
 .box .ce{min-height:40px;margin-top:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-top:4px}
 .sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.sign.s4{grid-template-columns:repeat(3,minmax(0,1fr)) 30mm}
+.sg.stamp{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-style:dashed;color:#888;font-size:9.5px;line-height:1.2}
+.sg.stamp .stbox{flex:1;min-height:52px}
 .sg{border:1px solid var(--line);padding:4px 6px 5px;text-align:center}
 .sg .ln{height:28px;border-bottom:1px solid #555;margin:2px 8px 3px}
 .sg input{text-align:center;border:0}
@@ -201,6 +205,7 @@ body.mobile #mob{display:block;max-width:560px;margin:0 auto;padding:0 10px 90px
     <span class="sp"></span>
     <input id="qlJob" placeholder="คีย์เลข JOB" style="width:110px"><button id="qlNew" class="pri">＋ ใบใหม่จาก JOB</button>
     <button id="mlink" title="คัดลอกลิงก์หน้ากรอกบนมือถือ">📱 ลิงก์มือถือ</button>
+    <button id="coBtn" title="ชื่อ ที่อยู่ เบอร์โทร เลขผู้เสียภาษี ที่พิมพ์บนหัวกระดาษ">⚙️ ข้อมูลบริษัท</button>
     <small id="who"></small><button id="logout">ออกจากระบบ</button>
   </div>
   <div class="qlw"><table><thead><tr><th>เลขที่</th><th>วันที่ส่ง</th><th>JOB</th><th>ลูกค้า</th><th>สินค้า</th><th>แบบ</th><th>ผู้ตรวจ</th><th>ผลตัดสิน</th><th>COA</th></tr></thead><tbody id="qlRows"></tbody></table></div>
@@ -209,16 +214,36 @@ body.mobile #mob{display:block;max-width:560px;margin:0 auto;padding:0 10px 90px
   <input id="lgEmail" type="email" placeholder="อีเมล" autocomplete="username"><input id="lgPw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
   <button id="lgGo">เข้าสู่ระบบ</button><div id="lgErr" style="color:var(--r);font-size:12px;margin-top:8px"></div>
   <div style="font-size:12px;margin-top:12px"><a href="?m=1">📱 ไปหน้ากรอก QC บนมือถือ (ไม่ต้องล็อกอิน)</a></div></div>
+<dialog id="coDlg"><form method="dialog" class="codlg">
+  <h3>⚙️ ข้อมูลบริษัท (หัวกระดาษ QC / COA)</h3>
+  <label>ชื่อบริษัท (ไทย)<input id="co_th"></label>
+  <label>ชื่อบริษัท (อังกฤษ)<input id="co_en"></label>
+  <label>ที่อยู่ (บรรทัด 1)<input id="co_a1"></label>
+  <label>บรรทัด 2 (โทร / อีเมล)<input id="co_a2"></label>
+  <label>บรรทัด 3 (เลขผู้เสียภาษี / สาขา)<input id="co_a3"></label>
+  <div class="cobtns"><button value="cancel" formnovalidate>ยกเลิก</button><button id="coSave" value="save" class="pri">บันทึก (ใช้ทุกเครื่อง)</button></div>
+  <div id="coMsg" style="font-size:12px;color:#667;margin-top:6px">ใบที่บันทึกไว้แล้ว เปิดใหม่จะได้หัวกระดาษตามข้อมูลล่าสุด</div>
+</form></dialog>
+<style>
+#coDlg{border:0;border-radius:10px;padding:0;box-shadow:0 8px 30px rgba(0,0,0,.3);color-scheme:light}
+.codlg{padding:16px 18px;width:min(560px,92vw);font:13px Tahoma,sans-serif;color:#111}
+.codlg h3{margin:0 0 10px;font-size:15px}.codlg label{display:block;margin-bottom:7px;color:#444}
+.codlg input{display:block;width:100%;margin-top:2px;border:1px solid #b8c4bb;border-radius:5px;padding:6px 8px;font:13px Tahoma,sans-serif}
+.cobtns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.cobtns button{min-height:32px;padding:4px 14px;border:1px solid #8fc283;border-radius:5px;background:#f3faf1;font:13px Tahoma,sans-serif;cursor:pointer}
+.cobtns .pri{background:var(--g);color:#fff;border-color:var(--g)}
+</style>
 <div id="mob"></div>
 <div class="wrap">
 <div class="paper" id="pQc"><table class="pg"><thead><tr><td>
   <div class="hd">
     <div class="logo" data-logo title="คลิกเพื่อเปลี่ยนโลโก้"></div>
     <div class="co">
-      <input class="n1" data-k="coTh" value="บริษัท วี แพค การพิมพ์และบรรจุภัณฑ์ จำกัด">
-      <input class="n2" data-k="coEn" value="V-PACK PRINTING AND PACKAGING CO., LTD.">
-      <input class="ad" data-k="coAddr" value="38 ซอยขวัญพัฒนา 2 ถนนอโศก-ดินแดง แขวงดินแดง เขตดินแดง กรุงเทพมหานคร" placeholder="ที่อยู่ / Address">
-      <input class="ad" data-k="coAddr2" placeholder="โทร Tel. · อีเมล E-mail · เลขประจำตัวผู้เสียภาษี Tax ID">
+      <input class="n1" data-k="coTh" readonly>
+      <input class="n2" data-k="coEn" readonly>
+      <input class="ad" data-k="coAddr" readonly>
+      <input class="ad" data-k="coAddr2" readonly>
+      <input class="ad" data-k="coAddr3" readonly>
     </div>
     <div class="docno">
       <div><span>เลขที่ QC No.</span><input data-k="qcNo" placeholder="QC-2569-001"></div>
@@ -336,10 +361,11 @@ body.mobile #mob{display:block;max-width:560px;margin:0 auto;padding:0 10px 90px
   <div class="hd">
     <div class="logo" data-logo title="คลิกเพื่อเปลี่ยนโลโก้"></div>
     <div class="co">
-      <input class="n1" data-k="coTh" value="บริษัท วี แพค การพิมพ์และบรรจุภัณฑ์ จำกัด">
-      <input class="n2" data-k="coEn" value="V-PACK PRINTING AND PACKAGING CO., LTD.">
-      <input class="ad" data-k="coAddr" value="38 ซอยขวัญพัฒนา 2 ถนนอโศก-ดินแดง แขวงดินแดง เขตดินแดง กรุงเทพมหานคร" placeholder="ที่อยู่ / Address">
-      <input class="ad" data-k="coAddr2" placeholder="โทร Tel. · อีเมล E-mail · เลขประจำตัวผู้เสียภาษี Tax ID">
+      <input class="n1" data-k="coTh" readonly>
+      <input class="n2" data-k="coEn" readonly>
+      <input class="ad" data-k="coAddr" readonly>
+      <input class="ad" data-k="coAddr2" readonly>
+      <input class="ad" data-k="coAddr3" readonly>
     </div>
     <div class="docno">
       <div><span>เลขที่ COA No.</span><input data-k="coaNo" placeholder="COA-2569-001"></div>
@@ -417,10 +443,11 @@ body.mobile #mob{display:block;max-width:560px;margin:0 auto;padding:0 10px 90px
     <p style="margin:5px 0 0;font-size:10px;color:#444">ขอรับรองว่าสินค้าตามรายการข้างต้นได้ผ่านการตรวจสอบตามมาตรฐานของบริษัทฯ / We hereby certify that the above product has been inspected in accordance with our quality standards.</p>
   </div>
 
-  <div class="sign">
+  <div class="sign s4">
     <div class="sg"><b>ผู้ตรวจสอบ</b><br><small>Inspected by (QC)</small><div class="ln"></div><input data-k="s1" placeholder="(ชื่อ-นามสกุล)"><div class="r"><span>วันที่ Date</span><input data-k="s1d" placeholder="วว/ดด/ปปปป"></div></div>
     <div class="sg"><b>ผู้ทบทวน</b><br><small>Reviewed by</small><div class="ln"></div><input data-k="s2" placeholder="(ชื่อ-นามสกุล)"><div class="r"><span>วันที่ Date</span><input data-k="s2d" placeholder="วว/ดด/ปปปป"></div></div>
     <div class="sg"><b>ผู้อนุมัติ</b><br><small>Approved by</small><div class="ln"></div><input data-k="s3" placeholder="(ชื่อ-นามสกุล)"><div class="r"><span>วันที่ Date</span><input data-k="s3d" placeholder="วว/ดด/ปปปป"></div></div>
+    <div class="sg stamp"><div class="stbox"></div><small>ตราประทับบริษัท<br>Company stamp</small></div>
   </div>
   <div class="ft"><input data-k="form" value="FM-QC-01 Rev.00"><span>ใช้คู่กับใบส่งของ / This certificate accompanies the delivery note.</span></div>
 </td></tr></tbody></table></div>
@@ -684,7 +711,7 @@ function apply(d){if(!d||!d.f)return;
   Object.entries(d.f).forEach(([k,v])=>setF(k,v));
   $$('input[name=concl]').forEach(r=>r.checked=r.value===d.concl);$$('input[name=qcDec]').forEach(r=>r.checked=r.value===d.qcDec);
   rows=Array.isArray(d.rows)?d.rows:freshRows();meas=Array.isArray(d.meas)?d.meas:freshMeas();attrs=Array.isArray(d.attrs)?d.attrs:freshAttrs();defs=Array.isArray(d.defs)?d.defs:freshDefs();
-  setLogo(d.logo);short=!!d.short;document.body.classList.toggle('short',short);$('#mFull').classList.toggle('on',!short);$('#mShort').classList.toggle('on',short);setType(d.type==='sheet'?'sheet':'roll');blanks()}
+  setLogo(d.logo);applyCompany();short=!!d.short;document.body.classList.toggle('short',short);$('#mFull').classList.toggle('on',!short);$('#mShort').classList.toggle('on',short);setType(d.type==='sheet'?'sheet':'roll');blanks()}
 let tm;function store(){if(document.body.classList.contains('mobile'))return;clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(collect()));flash('บันทึกร่างแล้ว')}catch(e){}},500)}
 let ft;function flash(t){$('#msg').textContent=t}
 function blanks(){$$('select').forEach(x=>x.classList.toggle('blank',!x.value))}
@@ -748,12 +775,29 @@ const Demo = {
   async insert(rec){ const d = this.db(), id = ++d.seq; d.rows.push({...rec, id, created_at: new Date().toISOString()}); this.save(d); return {id}; },
   async update(id, rec){ const d = this.db(), r = d.rows.find(x => x.id === +id); Object.assign(r, rec); this.save(d); return {id}; }
 };
+Live.getMeta = async function(k){ try { const r = this.chk(await this.sb.from('app_meta').select('value').eq('key', k).maybeSingle()); return r ? r.value : null; } catch (e) { return null; } };
+Live.setMeta = async function(k, v){ this.chk(await this.sb.from('app_meta').upsert({key: k, value: v, updated_at: new Date().toISOString()})); };
+Demo.getMeta = async function(k){ try { return JSON.parse(localStorage.getItem('qcdemo_meta_' + k) || 'null'); } catch (e) { return null; } };
+Demo.setMeta = async function(k, v){ localStorage.setItem('qcdemo_meta_' + k, JSON.stringify(v)); };
 const API = USE_DEMO ? Demo : Live.init();
+const CO_DEF = {th: 'บริษัท วี แพค การพิมพ์และบรรจุภัณฑ์ จำกัด', en: 'V-PACK PRINTING AND PACKAGING CO., LTD.',
+  a1: '38 ซอยขวัญพัฒนา 2 ถนนอโศก-ดินแดง แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400',
+  a2: 'โทร 0-2641-6835-6  ·  E-mail : info@vpackaging.net', a3: 'เลขประจำตัวผู้เสียภาษีอากร 0105546027079 สาขาที่ 00001'};
+let CO = CO_DEF; try { const c = JSON.parse(localStorage.getItem('vpack-co') || 'null'); if (c && c.th) CO = c; } catch (e) {}
+function applyCompany(){ setF('coTh', CO.th || ''); setF('coEn', CO.en || ''); setF('coAddr', CO.a1 || ''); setF('coAddr2', CO.a2 || ''); setF('coAddr3', CO.a3 || ''); }
+async function loadCompany(){ const v = await API.getMeta('company_info'); if (v && v.th) { CO = v; try { localStorage.setItem('vpack-co', JSON.stringify(v)); } catch (e) {} applyCompany(); } }
+function companyDialog(){ const d = $('#coDlg'), m = {co_th: 'th', co_en: 'en', co_a1: 'a1', co_a2: 'a2', co_a3: 'a3'};
+  Object.entries(m).forEach(([id, k]) => $('#' + id).value = CO[k] || '');
+  $('#coSave').onclick = async e => { e.preventDefault(); const v = {}; Object.entries(m).forEach(([id, k]) => v[k] = $('#' + id).value.trim());
+    if (!v.th) return $('#co_th').focus();
+    try { await API.setMeta('company_info', v); CO = v; try { localStorage.setItem('vpack-co', JSON.stringify(v)); } catch (er) {} applyCompany(); store(); d.close(); flash('บันทึกข้อมูลบริษัทแล้ว'); }
+    catch (er) { $('#coMsg').textContent = 'บันทึกไม่สำเร็จ: ' + er.message; } };
+  d.showModal(); }
 const DEC = {pass: 'ปล่อยผ่าน', cond: 'ผ่านแบบมีเงื่อนไข', hold: 'กักไว้', rework: 'คัดแยก/ผลิตใหม่'};
 const nowTh = () => { const d = new Date(); return today() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const thDT = iso => { if (!iso) return ''; const d = new Date(iso); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + (d.getFullYear() + 543) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const deviceId = () => { let v = ''; try { v = localStorage.getItem('vp_device') || ''; if (!v) { v = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('vp_device', v); } } catch (e) {} return v; };
-const KEEP = ['coTh', 'coEn', 'coAddr', 'coAddr2', 'form', 'qcForm'];
+const KEEP = ['coTh', 'coEn', 'coAddr', 'coAddr2', 'coAddr3', 'form', 'qcForm'];
 function resetForm(){
   $$('[data-k]').forEach(el => { if (KEEP.includes(el.dataset.k)) return; if (el.isContentEditable) el.innerText = ''; else el.value = ''; });
   $$('input[type=radio]').forEach(r => r.checked = false);
@@ -798,7 +842,7 @@ async function mobile(){
   if (!info.found) return ask(`<div class="merr">ไม่พบเลขที่ JOB <b>${esc(job)}</b> ในระบบ</div>`);
   if (info.cancelled) return ask(`<div class="merr">JOB ${esc(info.job_ticket)} ถูกยกเลิกแล้ว</div>`);
 
-  resetForm(); setLogo(''); woToFields(info); short = true; document.body.classList.add('short');
+  resetForm(); setLogo(''); applyCompany(); woToFields(info); short = true; document.body.classList.add('short');
   const DK = 'vpack-qcm-' + info.job_ticket;
   let st = {insp: '', other: '', dec: ''};
   try { const dr = JSON.parse(localStorage.getItem(DK) || 'null'); if (dr) { meas = dr.meas; attrs = dr.attrs; defs = dr.defs; short = dr.short; st = dr.st; Object.entries(dr.f || {}).forEach(([k, v]) => setF(k, v)); } } catch (e) {}
@@ -928,7 +972,7 @@ async function office(){
   $('#qlToggle').onclick = () => document.body.classList.toggle('qlhide');
   $('#qlReload').onclick = loadList; $('#qlSearch').oninput = drawList; $('#qlDec').onchange = drawList;
   $('#qlNew').onclick = newFromJob; $('#qlJob').onkeydown = e => { if (e.key === 'Enter') newFromJob(); };
-  $('#saveDb').onclick = saveOnline;
+  $('#saveDb').onclick = saveOnline; $('#coBtn').onclick = companyDialog; loadCompany();
   $('#mlink').onclick = async () => { const u = location.origin + location.pathname + '?m=1'; try { await navigator.clipboard.writeText(u); flash('คัดลอกลิงก์หน้ามือถือแล้ว: ' + u); } catch (e) { flash('ลิงก์หน้ามือถือ: ' + u); } };
   try { const c = JSON.parse(localStorage.getItem(KEY + '-cur') || 'null'); if (c) setCur(c.id, c.meta); else setCur(null); } catch (e) { setCur(null); }
   loadList(); return true;
@@ -938,7 +982,7 @@ async function office(){
 if (params.get('m')) { mobile(); }
 else {
 let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-if(d)apply(d);else{setLogo('');rows=freshRows();meas=freshMeas();attrs=freshAttrs();defs=freshDefs();setF('qcDate',today());setType('roll');blanks()}
+if(d)apply(d);else{setLogo('');applyCompany();rows=freshRows();meas=freshMeas();attrs=freshAttrs();defs=freshDefs();setF('qcDate',today());setType('roll');blanks()}
 let v0='qc';try{v0=localStorage.getItem(KEY+'-view')||'qc'}catch(e){}
 setView(v0);
 office();
