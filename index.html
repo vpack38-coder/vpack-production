@@ -4987,6 +4987,8 @@ const ShipPage = {
         const c = (byPo.get(this.n(d.po_no)) || []).filter(x => this.codeSim(x.product_code, d.product_code));
         L = c.length === 1 ? c[0] : c.find(x => +x.qty === +d.qty) || null; if (L) d._auto = true; }
       if (L) L.dl.push(d); else if ((d.delivery_date || '9999') >= C.start) orphan.push(d); });
+    // รายการ "JOB xxx" ที่สร้างจากการส่งของ แต่การส่งไปผูกกับ SO/PO แล้ว และ JOB นั้นก็อยู่ในรายการ SO/PO อยู่แล้ว → ซ้ำ ไม่ต้องแสดง
+    [...lines.values()].filter(L => L.src === 'JOB' && !L.dl.length && L.jobs.length && L.jobs.every(j => [...lines.values()].some(M => M !== L && M.src !== 'JOB' && M.jobs.some(x => x.job_ticket === j.job_ticket)))).forEach(L => lines.delete(L.key));
     // เทียบหน่วยอัตโนมัติ: สินค้า+หน่วยเดียวกันที่เคยระบุ "จำนวนตัดยอด" ไว้แล้ว → ใช้อัตราเดิม
     const ratio = new Map(); D.dl.filter(d => d.ship_qty != null && d.ship_qty !== '' && +d.qty > 0 && !this.isPcs(d.unit)).forEach(d => ratio.set(this.n(d.product_code) + '|' + this.n(d.unit), +d.ship_qty / +d.qty));
     D.dl.forEach(d => { delete d._sq; if ((d.ship_qty == null || d.ship_qty === '') && !this.isPcs(d.unit)) { const r = ratio.get(this.n(d.product_code) + '|' + this.n(d.unit)); if (r) d._sq = Math.round(+d.qty * r); } });
