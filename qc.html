@@ -41,6 +41,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ZwOI1FAXCaL1j5LVaHs6oQ_LgTyJluD';
 <div class="bar">
   <span id="curLab" class="cur"></span>
   <button id="saveDb" class="db">💾 บันทึกลงระบบ</button>
+  <button id="delDb" class="del" title="ลบใบ QC ที่เปิดอยู่ออกจากระบบ">🗑 ลบใบนี้</button>
   <button id="qlToggle">📋 รายการ QC</button>
   <span class="seg"><button id="vQc" class="on">① บันทึก QC</button><button id="vCoa">② COA</button></span>
   <span class="seg"><button id="tRoll" class="on">งานม้วน</button><button id="tSheet">งานแผ่น</button></span>
@@ -153,7 +154,7 @@ tr.hide{display:none}
 #ql td{padding:2px 6px;border-bottom:1px solid #edf0ee;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
 #ql tr[data-id]{cursor:pointer}#ql tr[data-id]:hover{background:#f3faf1}#ql tr.cur{background:#e3f2df}
 body.qlhide #ql{display:none}
-.bar .cur{font-size:12px;padding:0 4px}.bar .db{background:#0e6ba8!important;border-color:#7cc0ee!important}
+.bar .cur{font-size:12px;padding:0 4px}.bar .del{background:#7a1d18!important;border-color:#e69a95!important}body:not(.hascur) #delDb{display:none}.bar .db{background:#0e6ba8!important;border-color:#7cc0ee!important}
 #login{display:none;max-width:340px;margin:12vh auto;background:#fff;color:#111;padding:20px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.2);color-scheme:light}
 #login h2{margin:0 0 4px;font-size:17px}#login input{width:100%;border:1px solid #b8c4bb;border-radius:6px;padding:8px;font:15px Tahoma,sans-serif;margin-top:8px}
 #login button{width:100%;margin-top:12px;min-height:40px;border:0;border-radius:6px;background:var(--g);color:#fff;font:bold 14px Tahoma,sans-serif;cursor:pointer}
@@ -757,7 +758,8 @@ const Live = {
   async list(){ return this.chk(await this.sb.from('qc_inspections').select('id,created_at,updated_at,job_ticket,form_type,inspector,decision,coa_no,source,prod:data->f->>prod,cust:data->f->>cust,lot:data->f->>lot').order('created_at', {ascending: false}).limit(500)); },
   async get(id){ return this.chk(await this.sb.from('qc_inspections').select('*').eq('id', id).single()); },
   async insert(rec){ return this.chk(await this.sb.from('qc_inspections').insert(rec).select('id').single()); },
-  async update(id, rec){ return this.chk(await this.sb.from('qc_inspections').update(rec).eq('id', id).select('id').single()); }
+  async update(id, rec){ return this.chk(await this.sb.from('qc_inspections').update(rec).eq('id', id).select('id').single()); },
+  async remove(id){ const r = this.chk(await this.sb.from('qc_inspections').delete().eq('id', id).select('id')); if (!r || !r.length) throw new Error('ลบไม่ได้ (บัญชีนี้ไม่มีสิทธิ์ลบ หรือใบนี้ถูกลบไปแล้ว)'); return r; }
 };
 const Demo = {
   db(){ let d = null; try { d = JSON.parse(localStorage.getItem('qcdemo') || 'null'); } catch (e) {}
@@ -773,7 +775,8 @@ const Demo = {
   async list(){ return this.db().rows.slice().reverse().map(r => ({...r, prod: r.data?.f?.prod, cust: r.data?.f?.cust, lot: r.data?.f?.lot, data: undefined})); },
   async get(id){ return this.db().rows.find(r => r.id === +id); },
   async insert(rec){ const d = this.db(), id = ++d.seq; d.rows.push({...rec, id, created_at: new Date().toISOString()}); this.save(d); return {id}; },
-  async update(id, rec){ const d = this.db(), r = d.rows.find(x => x.id === +id); Object.assign(r, rec); this.save(d); return {id}; }
+  async update(id, rec){ const d = this.db(), r = d.rows.find(x => x.id === +id); Object.assign(r, rec); this.save(d); return {id}; },
+  async remove(id){ const d = this.db(); d.rows = d.rows.filter(x => x.id !== +id); this.save(d); return [{id}]; }
 };
 Live.getMeta = async function(k){ try { const r = this.chk(await this.sb.from('app_meta').select('value').eq('key', k).maybeSingle()); return r ? r.value : null; } catch (e) { return null; } };
 Live.setMeta = async function(k, v){ this.chk(await this.sb.from('app_meta').upsert({key: k, value: v, updated_at: new Date().toISOString()})); };
@@ -916,7 +919,7 @@ async function mobile(){
 
 /* ===================== OFFICE (รายการใบ QC + เปิด/บันทึก) ===================== */
 let curId = null, curMeta = null, listRows = [], who = null;
-function setCur(id, meta){ curId = id || null; curMeta = meta || null;
+function setCur(id, meta){ curId = id || null; curMeta = meta || null; document.body.classList.toggle('hascur', !!curId);
   $('#curLab').innerHTML = curId ? `ใบ QC <b>#${esc(curId)}</b>${meta?.source === 'mobile' ? ' 📱' : ''}` : '<span style="opacity:.75">ใบใหม่ (ยังไม่บันทึกลงระบบ)</span>';
   try { localStorage.setItem(KEY + '-cur', JSON.stringify({id: curId, meta: curMeta})); } catch (e) {} }
 async function loadList(){
@@ -972,6 +975,9 @@ async function office(){
   $('#qlToggle').onclick = () => document.body.classList.toggle('qlhide');
   $('#qlReload').onclick = loadList; $('#qlSearch').oninput = drawList; $('#qlDec').onchange = drawList;
   $('#qlNew').onclick = newFromJob; $('#qlJob').onkeydown = e => { if (e.key === 'Enter') newFromJob(); };
+  twice($('#delDb'), async () => { if (!curId) return; const id = curId, job = F('job');
+    try { await API.remove(id); resetForm(); applyCompany(); setF('qcDate', today()); setCur(null); renderAll(); drawRdir(); blanks(); store(); loadList(); flash(`🗑 ลบใบ QC #${id} (JOB ${job}) ออกจากระบบแล้ว`); }
+    catch (e) { flash('ลบไม่สำเร็จ: ' + e.message); } });
   $('#saveDb').onclick = saveOnline; $('#coBtn').onclick = companyDialog; loadCompany();
   $('#mlink').onclick = async () => { const u = location.origin + location.pathname + '?m=1'; try { await navigator.clipboard.writeText(u); flash('คัดลอกลิงก์หน้ามือถือแล้ว: ' + u); } catch (e) { flash('ลิงก์หน้ามือถือ: ' + u); } };
   try { const c = JSON.parse(localStorage.getItem(KEY + '-cur') || 'null'); if (c) setCur(c.id, c.meta); else setCur(null); } catch (e) { setCur(null); }
