@@ -191,6 +191,13 @@ table.sh-cmp th,table.sh-cmp td{padding:2px 7px!important;line-height:1.35}table
 .cal-day.dw0{border-top-color:#eab308}.cal-dt.dw0{background:#eab308}.cal-day.dw1{border-top-color:#ec4899}.cal-dt.dw1{background:#ec4899}.cal-day.dw2{border-top-color:#16a34a}.cal-dt.dw2{background:#16a34a}.cal-day.dw3{border-top-color:#ea580c}.cal-dt.dw3{background:#ea580c}.cal-day.dw4{border-top-color:#0284c7}.cal-dt.dw4{background:#0284c7}.cal-day.dw5{border-top-color:#7c3aed}.cal-dt.dw5{background:#7c3aed}.cal-day.dw6{border-top-color:#dc2626}.cal-dt.dw6{background:#dc2626}
 .cal-j .cj-r{font-style:normal;background:#1e3a8a;color:#fff;border-radius:4px;padding:0 4px;font-size:10.5px;flex:0 0 auto}.cal-j.pdone{opacity:.6}.cal-j.pdone .cj-r{background:#16a34a}
 .sp-dw{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:2px 10px;cursor:pointer}
+#scanPop{position:fixed;right:16px;bottom:16px;z-index:9999;width:380px;background:#fff;border:2px solid #c2410c;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px;animation:sppIn .25s ease-out}
+@keyframes sppIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+#scanPop .spp-h{background:#c2410c;color:#fff;padding:7px 10px;border-radius:9px 9px 0 0;display:flex;align-items:center;gap:4px;font-size:14px}
+#scanPop .spp-x{margin-left:auto;background:none;border:0;color:#fff;font-size:15px;cursor:pointer}
+#scanPop .spp-l{padding:6px 10px;max-height:220px;overflow:auto;line-height:1.55}#scanPop .spp-l>div{border-bottom:1px dashed #e2e8f0;padding:2px 0}
+#scanPop .spp-t{color:#c2410c;font-weight:700}#scanPop .spp-l small{color:#475569}
+#scanPop .spp-a{display:flex;gap:6px;padding:6px 10px 9px}
 .cal-d.today{border-color:#1e3a8a;box-shadow:0 0 0 3px #c7d2fe}
 @media (max-width:900px){.cal-yr{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-g.wk{grid-template-columns:1fr}.cal-g.wk .cal-d{min-height:0}}
 dialog.wide{max-width:min(1500px,96vw);width:96vw}dialog.wide .tbl-wrap{max-height:74vh!important}dialog.wide td.pn{min-width:300px}dialog.wide td.cu{min-width:220px}
@@ -992,6 +999,7 @@ const Demo = {
     return rows.map(r => ({...r, work_orders: d.wo.find(w => w.job_ticket === r.job_ticket)}));
   },
   async updateInbox(id, f){ const r = this.db().inbox.find(x => x.id === id); Object.assign(r, f); this.save(); },
+  async inboxPeek(){ const P = this.db().inbox.filter(r => r.review_status === 'pending'); return {n: P.length, rows: P.slice().sort((a, b) => b.id - a.id).slice(0, 30)}; },
   async approve(ids){
     const d = this.db(); let n = 0;
     d.inbox.filter(r => ids.includes(r.id) && r.review_status === 'pending').forEach(r => {
@@ -1256,6 +1264,9 @@ const Live = {
     return this.chk(await q.limit(300));
   },
   async updateInbox(id, f){ this.chk(await this.sb.from('scan_inbox').update(f).eq('id', id).eq('review_status','pending')); },
+  // เบา ๆ สำหรับเช็กสแกนใหม่ทุก 15 วิ (ไม่ดึง join)
+  async inboxPeek(){ const r = await this.sb.from('scan_inbox').select('id,job_ticket,employee_name,dept,step,status,qty,scanned_at', {count: 'exact'}).eq('review_status', 'pending').order('id', {ascending: false}).limit(30);
+    this.chk(r); return {n: r.count ?? (r.data || []).length, rows: r.data || []}; },
   async approve(ids){ return this.chk(await this.sb.rpc('approve_scans', {p_ids: ids})); },
   async reject(ids, note){ return this.chk(await this.sb.rpc('reject_scans', {p_ids: ids, p_note: note})); },
   async progress(s, hideClosed, onlyStock){
@@ -6295,6 +6306,40 @@ const StockReport = {
 };
 
 /* ================== หน้าออฟฟิศ ================== */
+/* ---------- 📲 เด้งเตือนสแกนใหม่ (ทุกหน้า ไม่ต้องรีเฟรช) — เช็กทุก 15 วินาที ---------- */
+const ScanWatch = {
+  last: null, items: [], base: document.title,
+  snd(){ try { return localStorage.getItem('vp_scan_snd') !== '0'; } catch { return true; } },
+  start(){ this.base = document.title; this.tick(); clearInterval(this._t); this._t = setInterval(() => this.tick(), 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.tick(); }); },
+  async tick(){ let P; try { P = await API.inboxPeek(); } catch { return; }
+    const b = $('#badge'); if (b) { b.textContent = P.n; b.classList.toggle('hidden', !P.n); }
+    const tb = $('#tb_inbox'); if (tb) { tb.textContent = P.n; tb.classList.toggle('hidden', !P.n); }
+    const mx = P.rows.reduce((a, r) => Math.max(a, +r.id), 0);
+    if (this.last === null) { this.last = mx; return; }               // รอบแรก: จำไว้เฉย ๆ ไม่เด้ง
+    const nw = P.rows.filter(r => +r.id > this.last); if (mx > this.last) this.last = mx;
+    if (!nw.length) return;
+    this.items = nw.concat(this.items).slice(0, 30); this.show(); this.beep();
+    document.title = `(${this.items.length}) 📲 สแกนใหม่ · ${this.base}`;
+    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+      try { const r = nw[0]; new Notification(`📲 สแกนใหม่ ${nw.length} รายการ`, {body: `JOB ${r.job_ticket} · ${r.employee_name || ''} · ${this.what(r)}`, tag: 'vp-scan'}).onclick = () => { window.focus(); this.go(); }; } catch {} }
+    if (Office.tab === 'inbox' && Office.view === 'pending' && !document.querySelector('dialog[open]') && !Office.sel.size) Office.loadInbox(true); },
+  what(r){ return [r.dept === 'qc' ? 'QC' : r.step, r.status].filter(Boolean).join(' · ') + (r.qty != null && r.qty !== '' ? ` · ${fmtN(r.qty)}` : ''); },
+  beep(){ if (!this.snd()) return; try { const A = this._a || (this._a = new (window.AudioContext || window.webkitAudioContext)());
+      [0, .18].forEach((t, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = i ? 1175 : 880; o.connect(g); g.connect(A.destination);
+        g.gain.setValueAtTime(.0001, A.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, A.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + t + .16); o.start(A.currentTime + t); o.stop(A.currentTime + t + .17); }); } catch {} },
+  clear(){ this.items = []; document.title = this.base; $('#scanPop')?.remove(); },
+  go(){ this.clear(); Office.view = 'pending'; Office.go('inbox'); },
+  show(){ let el = $('#scanPop'); if (!el) { el = document.createElement('div'); el.id = 'scanPop'; document.body.appendChild(el); }
+    const I = this.items, nt = 'Notification' in window && Notification.permission === 'default';
+    el.innerHTML = `<div class="spp-h">📲 มีสแกนใหม่ <b>${I.length}</b> รายการ<button class="spp-x" title="ปิด">✕</button></div>
+      <div class="spp-l">${I.slice(0, 6).map(r => `<div><span class="spp-t">${fmtT(r.scanned_at).split(' ').pop()}</span> <b>${esc(r.job_ticket)}</b> <span>${esc(r.employee_name || '')}</span> <small>${esc(this.what(r))}</small></div>`).join('')}${I.length > 6 ? `<div class="hint">…และอีก ${I.length - 6} รายการ</div>` : ''}</div>
+      <div class="spp-a"><button class="btn sm" id="sppGo">ไปตรวจสแกน →</button><button class="btn ghost sm" id="sppSnd" title="เปิด/ปิดเสียง">${this.snd() ? '🔔' : '🔕'}</button>${nt ? '<button class="btn ghost sm" id="sppNt" title="เด้งเตือนแม้ย่อหน้าจอ/อยู่โปรแกรมอื่น">แจ้งเตือนตอนย่อจอ</button>' : ''}</div>`;
+    el.querySelector('.spp-x').onclick = () => this.clear(); $('#sppGo').onclick = () => this.go();
+    $('#sppSnd').onclick = () => { try { localStorage.setItem('vp_scan_snd', this.snd() ? '0' : '1'); } catch {} this.show(); };
+    $('#sppNt') && ($('#sppNt').onclick = () => Notification.requestPermission().then(() => this.show())); }
+};
+
 const Office = {
   tab: store.get('vp_tab', 'wo'),
   view: 'pending', deptFilter: 'all', sel: new Set(), rows: [], hideClosed: true, search: '',
@@ -6333,6 +6378,7 @@ const Office = {
     this.go(params.has('oscan') ? 'oscan' : 'home');   // login แล้วเข้าหน้าเมนูหลักก่อนเสมอ (ลิงก์ ?oscan → หน้าบันทึกยอดแทนช่าง)
     PaperPage.refreshBadge(); SOPage.refreshBadge(); setInterval(() => { if (!document.querySelector('dialog[open]')) SOPage.refreshBadge(true); }, 120000);
     setInterval(() => { if (this.tab === 'inbox' && this.view === 'pending' && !document.querySelector('dialog[open]') && !this.sel.size) this.loadInbox(true); }, 30000);
+    ScanWatch.start();
   },
   startShip(s){
     document.title = 'V-PACK · จัดส่ง';
