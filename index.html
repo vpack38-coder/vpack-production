@@ -151,6 +151,48 @@ dialog{border:0;border-radius:16px;padding:0;max-width:440px;width:calc(100% - 3
 dialog::backdrop{background:#1b233366}
 td.lg-c{cursor:pointer;text-decoration:underline dotted #94a3b8;text-underline-offset:3px}td.lg-c:hover{background:#e0ecff!important}td.lg-chg{color:#7c3aed;font-weight:700}td.lg-odd{background:#ffedd5!important;color:#c2410c;font-weight:700}
 table.sh-cmp th,table.sh-cmp td{padding:2px 7px!important;line-height:1.35}table.sh-cmp .btn.sm{padding:1px 9px!important;font-size:12px;min-height:0;height:auto;line-height:1.4;border-radius:6px}
+.cal-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.cal-navb{display:flex;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:999px;overflow:hidden}
+.cal-nb{border:0;background:none;font-size:20px;line-height:1;padding:4px 12px;cursor:pointer;color:#334155}.cal-nb:hover,.cal-today:hover{background:#eef2ff}
+.cal-today{border:0;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;background:none;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#1d4ed8}
+.cal-title{font-size:20px;font-weight:700;color:#1e293b;min-width:190px}
+.cal-lg{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;color:#475569;margin:0 0 8px}.cal-lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;border-left:4px solid}
+.cal-lg i.st-wait{border-color:#94a3b8;background:#f1f5f9}.cal-lg i.st-prod{border-color:#7c3aed;background:#ede9fe}.cal-lg i.st-qc{border-color:#0d9488;background:#ccfbf1}.cal-lg i.st-ready{border-color:#16a34a;background:#dcfce7}.cal-lg i.late{border:2px solid #dc2626;background:#fff}.cal-lg i.nt{border-color:#eab308;background:#fef9c3}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cal-h{font-weight:700;font-size:12px;text-align:center;padding:6px 0;color:#fff;background:linear-gradient(135deg,#1e3a8a,#3b5bdb);border-radius:8px}.cal-h.sun{background:linear-gradient(135deg,#be123c,#e11d48)}
+.cal-d{background:#fff;border:1px solid #e5e7eb;border-radius:10px;min-height:104px;padding:5px;display:flex;flex-direction:column;gap:3px;overflow:hidden;box-shadow:0 1px 2px #0f172a0d;transition:box-shadow .15s}
+.cal-d:hover{box-shadow:0 3px 10px #0f172a1f}.cal-d.out{background:#f8fafc;opacity:.5}.cal-d.sun{background:#fff7f7}
+.cal-d.today{border:2px solid #2563eb;box-shadow:0 0 0 3px #dbeafe}.cal-d.over{background:#eff6ff;outline:2px dashed #2563eb}
+.cal-n{display:flex;align-items:center;gap:2px;font-size:12px;color:#334155}.cal-n small{margin-left:auto;color:#64748b;font-size:11px}
+.cal-dn{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;color:#1e293b}.cal-dn:hover{background:#e0e7ff}
+.cal-d.today .cal-dn{background:#2563eb;color:#fff}.cal-d.sun .cal-dn{color:#be123c}.cal-d.today.sun .cal-dn{color:#fff}
+.cal-j{font-size:11.5px;line-height:1.3;border-radius:6px;padding:2px 6px;border-left:4px solid #94a3b8;background:#f1f5f9;cursor:pointer;overflow:hidden}
+.cal-j .cj1{display:flex;gap:4px;white-space:nowrap;overflow:hidden}.cal-j .cj1 span{overflow:hidden;text-overflow:ellipsis;color:#334155}
+.cal-j.big{padding:5px 7px;border-radius:8px}.cal-j.big .cj1{font-size:12.5px}.cal-j .cj2{font-size:12px;color:#0f172a;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cal-j .cj2 b{color:#1d4ed8}.cal-j .cj3{font-size:11px;color:#64748b;margin-top:1px}
+.cal-j:hover{filter:brightness(.96);transform:translateY(-1px)}.cal-j[draggable=true]{cursor:grab}.cal-j.drag{opacity:.4}
+.cal-j.st-ready{border-color:#16a34a;background:#dcfce7}.cal-j.st-qc{border-color:#0d9488;background:#ccfbf1}.cal-j.st-prod{border-color:#7c3aed;background:#ede9fe}.cal-j.st-wait{border-color:#94a3b8;background:#f1f5f9}
+.cal-j.late{box-shadow:inset 0 0 0 1.5px #dc2626}.cal-j.late .cj1 b{color:#b91c1c}.cal-od{color:#b91c1c;margin-left:3px}
+.cal-note{font-size:11.5px;line-height:1.3;background:#fef9c3;border-left:4px solid #eab308;border-radius:6px;padding:2px 6px;color:#713f12;white-space:pre-wrap;word-break:break-word;cursor:pointer}
+.cal-add{border:0;background:none;cursor:pointer;font-size:12px;padding:0 2px;opacity:.25}.cal-d:hover .cal-add{opacity:1}
+.cal-more{font-size:11px;color:#2563eb;cursor:pointer;font-weight:700}.cal-cnt{font-size:11.5px;color:#475569;background:#f1f5f9;border-radius:6px;padding:2px 6px}.cal-empty{color:#cbd5e1;text-align:center;margin-top:12px}
+.cal-g.wk .cal-d{min-height:420px}.cal-wh{display:flex;align-items:center;gap:6px;padding-bottom:4px;border-bottom:1px solid #eef2f7;margin-bottom:2px}.cal-wh .cal-dn{font-size:18px;min-width:34px;height:34px}.cal-wh div{display:flex;flex-direction:column;line-height:1.15}.cal-wh small{color:#64748b;font-size:11px}.cal-wh .cal-add{margin-left:auto}
+.cal-box{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:6px 10px;margin-bottom:8px}.cal-box.red{border-left:5px solid #dc2626}.cal-box.red>b{color:#b91c1c}
+.cal-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.cal-row .cal-j{max-width:270px}
+.cal-yr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.cal-ym{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:8px;box-shadow:0 1px 2px #0f172a0d}
+.cal-ymh{display:flex;justify-content:space-between;align-items:baseline;cursor:pointer;margin-bottom:4px;color:#1e3a8a}.cal-ymh:hover b{text-decoration:underline}.cal-ymh small{color:#64748b}
+.cal-ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cal-ymg i{font-style:normal;font-size:10px;color:#94a3b8}
+.cal-yd{position:relative;font-size:11px;line-height:22px;border-radius:6px;cursor:pointer;color:#334155}.cal-yd:hover{outline:1px solid #2563eb}.cal-yd.sun{color:#be123c}.cal-yd.today{outline:2px solid #2563eb;font-weight:700}.cal-yd.late{box-shadow:inset 0 0 0 1.5px #dc2626}
+.cal-yd em{position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:#eab308}
+.cal-h.dw0{background:#eab308;color:#422006}.cal-d.dw0{border-top:4px solid #eab308}.cal-d.dw0 .cal-dn{color:#a16207}.cal-d.today.dw0 .cal-dn{background:#eab308;color:#422006}.cal-ymg i.dw0{color:#a16207;font-weight:700}.cal-h.dw1{background:#ec4899;color:#fff}.cal-d.dw1{border-top:4px solid #ec4899}.cal-d.dw1 .cal-dn{color:#ec4899}.cal-d.today.dw1 .cal-dn{background:#ec4899;color:#fff}.cal-ymg i.dw1{color:#ec4899;font-weight:700}.cal-h.dw2{background:#16a34a;color:#fff}.cal-d.dw2{border-top:4px solid #16a34a}.cal-d.dw2 .cal-dn{color:#16a34a}.cal-d.today.dw2 .cal-dn{background:#16a34a;color:#fff}.cal-ymg i.dw2{color:#16a34a;font-weight:700}.cal-h.dw3{background:#ea580c;color:#fff}.cal-d.dw3{border-top:4px solid #ea580c}.cal-d.dw3 .cal-dn{color:#ea580c}.cal-d.today.dw3 .cal-dn{background:#ea580c;color:#fff}.cal-ymg i.dw3{color:#ea580c;font-weight:700}.cal-h.dw4{background:#0284c7;color:#fff}.cal-d.dw4{border-top:4px solid #0284c7}.cal-d.dw4 .cal-dn{color:#0284c7}.cal-d.today.dw4 .cal-dn{background:#0284c7;color:#fff}.cal-ymg i.dw4{color:#0284c7;font-weight:700}.cal-h.dw5{background:#7c3aed;color:#fff}.cal-d.dw5{border-top:4px solid #7c3aed}.cal-d.dw5 .cal-dn{color:#7c3aed}.cal-d.today.dw5 .cal-dn{background:#7c3aed;color:#fff}.cal-ymg i.dw5{color:#7c3aed;font-weight:700}.cal-h.dw6{background:#dc2626;color:#fff}.cal-d.dw6{border-top:4px solid #dc2626}.cal-d.dw6 .cal-dn{color:#dc2626}.cal-d.today.dw6 .cal-dn{background:#dc2626;color:#fff}.cal-ymg i.dw6{color:#dc2626;font-weight:700}.cal-d.dw0 .cal-wh b{color:#a16207}.cal-d.dw1 .cal-wh b{color:#db2777}.cal-d.dw2 .cal-wh b{color:#15803d}.cal-d.dw3 .cal-wh b{color:#c2410c}.cal-d.dw4 .cal-wh b{color:#0369a1}.cal-d.dw5 .cal-wh b{color:#6d28d9}.cal-d.dw6 .cal-wh b{color:#dc2626}
+.cal-day{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;border-top:6px solid #94a3b8}
+.cal-dsum{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.cal-dsum>div{display:flex;flex-direction:column;line-height:1.1}.cal-dsum b{font-size:22px;color:#0f172a}.cal-dsum small{color:#64748b;font-size:12px}
+.cal-dst{flex-direction:row!important;gap:6px;flex-wrap:wrap}.cal-dst span{background:#f1f5f9;border-radius:999px;padding:3px 10px;font-size:12px}.cal-dst b{font-size:12px!important}
+.cal-pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;border-left:4px solid}.cal-pill.st-ready{background:#dcfce7;border-color:#16a34a}.cal-pill.st-qc{background:#ccfbf1;border-color:#0d9488}.cal-pill.st-prod{background:#ede9fe;border-color:#7c3aed}.cal-pill.st-wait{background:#f1f5f9;border-color:#94a3b8}
+.cal-dtb td{vertical-align:top}.cal-dt{padding:2px 10px;border-radius:8px;color:#fff;font-size:16px}.cal-dt.dw0{color:#422006}.cal-tg{background:#1e3a8a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;vertical-align:3px}
+.cal-day.dw0{border-top-color:#eab308}.cal-dt.dw0{background:#eab308}.cal-day.dw1{border-top-color:#ec4899}.cal-dt.dw1{background:#ec4899}.cal-day.dw2{border-top-color:#16a34a}.cal-dt.dw2{background:#16a34a}.cal-day.dw3{border-top-color:#ea580c}.cal-dt.dw3{background:#ea580c}.cal-day.dw4{border-top-color:#0284c7}.cal-dt.dw4{background:#0284c7}.cal-day.dw5{border-top-color:#7c3aed}.cal-dt.dw5{background:#7c3aed}.cal-day.dw6{border-top-color:#dc2626}.cal-dt.dw6{background:#dc2626}
+.cal-j .cj-r{font-style:normal;background:#1e3a8a;color:#fff;border-radius:4px;padding:0 4px;font-size:10.5px;flex:0 0 auto}.cal-j.pdone{opacity:.6}.cal-j.pdone .cj-r{background:#16a34a}
+.sp-dw{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:2px 10px;cursor:pointer}
+.cal-d.today{border-color:#1e3a8a;box-shadow:0 0 0 3px #c7d2fe}
+@media (max-width:900px){.cal-yr{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-g.wk{grid-template-columns:1fr}.cal-g.wk .cal-d{min-height:0}}
 dialog.wide{max-width:min(1500px,96vw);width:96vw}dialog.wide .tbl-wrap{max-height:74vh!important}dialog.wide td.pn{min-width:300px}dialog.wide td.cu{min-width:220px}
 .dlg{padding:20px}
 .dlg h3{margin:0 0 14px}
@@ -1001,6 +1043,8 @@ const Demo = {
       if (r.stock_qty) x.jobs.push(`${r.job_ticket}:${r.stock_qty}`); });
     return Object.values(g).map(x => ({...x, stock_jobs: x.jobs.sort().join(', ')}));
   },
+  async shipPlans(){ return (this.db().ship_plan || []).slice(); },
+  async shipPlanSave(job, rows){ const d = this.db(); d.ship_plan = (d.ship_plan || []).filter(x => x.job_ticket !== job).concat(rows.map(r => ({...r, id: ++d.seq, job_ticket: job}))); this.save(); },
   async stockCounts(){ return [...(this.db().stock_counts || [])].reverse(); },
   async stockCountApply(rows, date, by, note){ const d = this.db(), res = [];
     rows.forEach(e => { const code = String(e.product_code || '').trim().toLowerCase(), cu = String(e.customer_name || '').trim(), pn = String(e.product_name || '').trim(), cnt = +e.counted;
@@ -1300,6 +1344,9 @@ const Live = {
     return this.chk(await q);
   },
   async stockCountApply(rows, date, by, note){ return this.chk(await this.sb.rpc('apply_stock_count', {p_rows: rows, p_date: date, p_by: by || null, p_note: note || null})); },
+  async shipPlans(){ try { return await this.pageAll(() => this.sb.from('job_ship_plan').select('*').order('plan_date')); } catch { return null; } },
+  async shipPlanSave(job, rows){ this.chk(await this.sb.from('job_ship_plan').delete().eq('job_ticket', job));
+    if (rows.length) this.chk(await this.sb.from('job_ship_plan').insert(rows.map(r => ({job_ticket: job, plan_date: r.plan_date, qty: r.qty ?? null, note: r.note || null, done: !!r.done})))); },
   async stockCounts(){ try { return this.chk(await this.sb.from('stock_counts').select('*').order('count_date', {ascending: false}).order('id', {ascending: false}).limit(500)); } catch { return null; } },
   async stockFor(cust, prod, code){ const C = 'job_ticket,stock_qty,customer_name,product_code', c = String(code || '').trim();
     const A = cust && prod ? this.chk(await this.sb.from('v_job_progress').select(C).eq('customer_name', cust).eq('product_name', prod).gt('stock_qty', 0)) : [];
@@ -3926,6 +3973,192 @@ const LogEdit = {
   }
 };
 
+/* ---------- 🚚 แผนทยอยส่ง: หลายรอบต่อ 1 JOB (ลูกค้าไหนก็ได้) · สร้างรอบอัตโนมัติตามวันส่งประจำของลูกค้า (เช่น จ./พ.) ---------- */
+const ShipPlan = {
+  DN: ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'],
+  // บันทึกแผน + ตั้งกำหนดส่งหลักของ JOB = รอบแรกที่ยังไม่ส่ง
+  async save(w, rows){ rows = rows.filter(r => r.plan_date).sort((a, b) => String(a.plan_date).localeCompare(String(b.plan_date)));
+    await API.shipPlanSave(w.job_ticket, rows);
+    const sh = (CalPage.shipped || {})[w.job_ticket] || 0; let cum = 0; const next = rows.find(r => { cum += +r.qty || 0; return !r.done && !(+r.qty > 0 && cum <= sh); });
+    const nd = next ? String(next.plan_date).slice(0, 10) : rows.length ? String(rows.at(-1).plan_date).slice(0, 10) : null;
+    if (nd && nd !== String(w.due_date || '').slice(0, 10)) { await API.updateWorkOrder(w.job_ticket, {due_date: nd}); w.due_date = nd; } },
+  async open(w, onDone){ if (Office.ro) return toast('บัญชีนี้ดูได้อย่างเดียว');
+    let P; try { P = await API.shipPlans(); } catch { P = null; } if (P === null) return toast('ยังไม่ได้รัน SQL 40_ship_plan.sql', 5000);
+    const sh = (CalPage.shipped || {})[w.job_ticket] || 0, cu = String(w.customer_name || '').trim();
+    let rows = P.filter(p => p.job_ticket === w.job_ticket).map(p => ({plan_date: String(p.plan_date).slice(0, 10), qty: p.qty, note: p.note || '', done: !!p.done})).sort((a, b) => a.plan_date.localeCompare(b.plan_date));
+    let days = []; try { days = ((await API.getMeta('ship_days')) || {})[cu] || []; } catch {}
+    const d = $('#dlg'), t = todayISO(), add = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+    const remain = () => Math.max(0, (+w.order_qty || 0) - sh);
+    const draw = () => { let cum = 0;
+      $('#dlgBody').innerHTML = `<h3>🚚 แผนทยอยส่ง · JOB ${esc(w.job_ticket)}</h3>
+        <div style="line-height:1.5;font-size:14px;color:#0f172a;margin-bottom:6px"><b>${esc(w.customer_name || '')}</b><br>${w.product_code ? `<b style="color:#1d4ed8">${esc(w.product_code)}</b> · ` : ''}${esc(w.product_name || '')}
+          <br>ยอดสั่ง <b>${fmtN(w.order_qty)}</b> · ส่งแล้ว <b>${fmtN(sh)}</b> · คงเหลือ <b style="color:#c2410c">${fmtN(remain())}</b></div>
+        <div class="card" style="padding:8px;margin-bottom:8px;background:#f8fafc"><b>⚡ สร้างรอบอัตโนมัติ</b>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">ส่งทุกวัน ${this.DN.map((n, i) => `<label class="sp-dw"><input type="checkbox" data-wd="${i}" ${days.includes(i) ? 'checked' : ''}> ${n}</label>`).join('')}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">เริ่ม <input id="sp_s" class="field thd" style="width:120px" value="${isoToTh(add(t, 1))}">
+            รอบละ <input id="sp_q" class="field" style="width:110px" inputmode="decimal" placeholder="จำนวน/รอบ"> รวม <input id="sp_t" class="field" style="width:120px" inputmode="decimal" value="${remain() || ''}">
+            <button class="btn ghost sm" id="sp_gen">สร้างรอบ</button></div>
+          <div class="hint">รอบที่ยังไม่ส่งจะถูกแทนที่ · วันที่ติ๊กไว้ระบบจำให้ลูกค้ารายนี้ใช้ครั้งหน้า</div></div>
+        <div class="tbl-wrap" style="max-height:44vh"><table class="trk sh-cmp"><thead><tr><th>#</th><th>วันที่ส่ง</th><th class="num">จำนวน</th><th>หมายเหตุ</th><th>ส่งแล้ว</th><th></th></tr></thead><tbody>
+          ${rows.map((r, i) => { cum += +r.qty || 0; const auto = !r.done && +r.qty > 0 && cum <= sh;
+            return `<tr><td>${i + 1}</td><td><input class="field thd" data-f="plan_date" data-i="${i}" style="width:120px" value="${isoToTh(r.plan_date)}"></td><td class="num"><input class="field" data-f="qty" data-i="${i}" style="width:110px;text-align:right" inputmode="decimal" value="${r.qty ?? ''}"></td>
+              <td><input class="field" data-f="note" data-i="${i}" value="${esc(r.note || '')}"></td><td><label><input type="checkbox" data-f="done" data-i="${i}" ${r.done || auto ? 'checked' : ''} ${auto ? 'disabled title="ส่งครบตามยอดส่งแล้ว"' : ''}> ${auto ? '<small class="hint">ตามยอดส่ง</small>' : ''}</label></td>
+              <td><button class="btn ghost sm" data-del="${i}" style="color:var(--bad)">🗑</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="hint">ยังไม่มีรอบ — สร้างอัตโนมัติด้านบน หรือกด + เพิ่มรอบ</td></tr>'}
+          <tr style="background:#f1f5f9"><td colspan="2"><b>รวมตามแผน</b></td><td class="num"><b>${fmtN(rows.reduce((a, r) => a + (+r.qty || 0), 0))}</b></td><td colspan="3"><small class="hint">ยอดสั่ง ${fmtN(w.order_qty)}</small></td></tr></tbody></table></div>
+        <div class="acts"><button class="btn ghost" id="sp_add" style="margin-right:auto">+ เพิ่มรอบ</button>${rows.length ? '<button class="btn ghost" id="sp_clr" style="color:var(--bad)">ลบแผน</button>' : ''}<button class="btn ghost" id="sp_x">ยกเลิก</button><button class="btn" id="sp_ok">💾 บันทึก</button></div>`;
+      const sync = () => document.querySelectorAll('#dlgBody [data-f]').forEach(el => { const r = rows[+el.dataset.i]; if (!r) return; const f = el.dataset.f;
+        if (f === 'done') { if (!el.disabled) r.done = el.checked; } else if (f === 'plan_date') { const v = thToIso(el.value.trim()); if (v) r.plan_date = v; } else if (f === 'qty') { const q = qtyExpr(el.value).v; r.qty = el.value.trim() === '' ? null : q; } else r.note = el.value; });
+      document.querySelectorAll('#dlgBody [data-wd]').forEach(c => c.onchange = () => { days = [...document.querySelectorAll('#dlgBody [data-wd]:checked')].map(x => +x.dataset.wd); });
+      $('#sp_gen').onclick = () => { sync(); const st = thToIso($('#sp_s').value.trim()), per = qtyExpr($('#sp_q').value).v, tot = qtyExpr($('#sp_t').value).v;
+        if (!days.length) return toast('ติ๊กวันที่ส่งประจำก่อน เช่น จ. พ.'); if (!st) return toast('วันเริ่มไม่ถูกต้อง'); if (!(per > 0) || !(tot > 0)) return toast('ใส่จำนวนต่อรอบและยอดรวม');
+        const keep = rows.filter(r => r.done), gen = []; let left = tot, k = st, guard = 0;
+        while (left > 0 && guard++ < 800) { if (days.includes(new Date(k + 'T00:00:00Z').getUTCDay())) { const q = Math.min(per, left); gen.push({plan_date: k, qty: q, note: '', done: false}); left -= q; } k = add(k, 1); }
+        rows = keep.concat(gen); draw(); };
+      $('#sp_add').onclick = () => { sync(); const last = rows.at(-1); rows.push({plan_date: last ? add(last.plan_date, 1) : add(t, 1), qty: null, note: '', done: false}); draw(); };
+      document.querySelectorAll('#dlgBody [data-del]').forEach(b => b.onclick = () => { sync(); rows.splice(+b.dataset.del, 1); draw(); });
+      $('#sp_clr') && ($('#sp_clr').onclick = async () => { if (!(await Office.confirm('ลบแผนทยอยส่งของ JOB นี้ทั้งหมด? (กำหนดส่งหลักยังอยู่)'))) return draw(); rows = []; try { await API.shipPlanSave(w.job_ticket, []); toast('ลบแผนแล้ว'); d.close(); onDone && onDone(); } catch (e) { toast(e.message); } });
+      $('#sp_x').onclick = () => d.close();
+      $('#sp_ok').onclick = async () => { sync(); if (rows.some(r => !r.plan_date)) return toast('มีรอบที่วันที่ไม่ถูกต้อง');
+        try { await this.save(w, rows); if (days.length && cu) { let m = {}; try { m = (await API.getMeta('ship_days')) || {}; } catch {} m[cu] = days; await API.setMeta('ship_days', m); }
+          toast(`บันทึกแผนส่ง ${rows.length} รอบแล้ว`); d.close(); onDone && onDone(); } catch (e) { toast(e.message); } }; };
+    draw(); d.classList.add('wide'); d.addEventListener('close', () => d.classList.remove('wide'), {once: true}); if (!d.open) d.showModal(); }
+};
+
+/* ---------- 📆 ปฏิทินส่งงาน: งานที่ยังไม่ปิด ตามกำหนดส่ง · มุมมอง สัปดาห์ / เดือน / ปี · ลากไปวันอื่นเพื่อเลื่อน · คลิกเพื่อแก้กำหนดส่ง · หมายเหตุรายวัน ---------- */
+const CalPage = {
+  d: null, mode: store.get('vp_cal_mode', 'month'), rows: [], q: '', exp: {}, notes: {},
+  TH: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+  THS: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+  DOW: ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'],
+  st(r){ const ready = +r.ready_qty >= +r.order_qty && +r.order_qty > 0;
+    if (ready || /สุดท้าย|ใช้สต็อก/.test(r.qc_status || '')) return ['st-ready', 'พร้อมส่ง'];
+    if (r.qc_status && r.qc_status !== '-') return ['st-qc', 'QC / แพ็ค'];
+    if (/กำลัง|เสร็จ|ทยอย|ปั๊มเปล่า/.test((r.print_status || '') + (r.diecut_status || ''))) return ['st-prod', 'กำลังผลิต'];
+    return ['st-wait', 'ยังไม่เริ่ม']; },
+  add(iso, n){ return new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); },
+  mon(iso){ const d = new Date(iso + 'T00:00:00Z'); return this.add(iso, -d.getUTCDay()); },   // สัปดาห์เริ่มวันอาทิตย์
+  async page(){ if (!this.d) this.d = todayISO();
+    $('#rpBody').innerHTML = `<div class="cal-top">
+        <div class="seg" id="cMode">${[['day', 'วัน'], ['week', 'สัปดาห์'], ['month', 'เดือน'], ['year', 'ปี']].map(([k, l]) => `<button data-v="${k}">${l}</button>`).join('')}</div>
+        <div class="cal-navb"><button class="cal-nb" id="cPrev" title="ก่อนหน้า">‹</button><button class="cal-today" id="cToday">วันนี้</button><button class="cal-nb" id="cNext" title="ถัดไป">›</button></div>
+        <div class="cal-title" id="cTitle"></div>
+        <input id="cQ" class="field" style="max-width:230px" placeholder="🔍 ค้นหา JOB / ลูกค้า / รหัส / สินค้า" value="${esc(this.q)}">
+        <span class="sp"></span><button class="btn ghost sm" id="cRe" title="โหลดใหม่">↻</button></div>
+      <div class="cal-lg"><span><i class="st-wait"></i>ยังไม่เริ่ม</span><span><i class="st-prod"></i>กำลังผลิต</span><span><i class="st-qc"></i>QC / แพ็ค</span><span><i class="st-ready"></i>พร้อมส่ง</span><span><i class="late"></i>เลยกำหนด</span><span><i class="nt"></i>หมายเหตุ</span>
+        <span class="hint" style="margin-left:auto">${Office.ro ? 'คลิกงานเพื่อดูรายละเอียด' : 'ลากงานไปวันอื่น = เลื่อนกำหนดส่ง · คลิกงาน = แก้กำหนดส่ง · 📝 = หมายเหตุ'}</span></div>
+      <div id="cLate"></div><div id="cBody" class="hint">กำลังโหลด…</div><div id="cNone" style="margin-top:8px"></div>`;
+    const step = n => { this.d = this.mode === 'day' ? this.add(this.d, n) : this.mode === 'week' ? this.add(this.d, 7 * n) : this.mode === 'month' ? (() => { const [y, m] = this.d.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10); })() : `${+this.d.slice(0, 4) + n}-01-01`; this.draw(); };
+    $('#cPrev').onclick = () => step(-1); $('#cNext').onclick = () => step(1); $('#cToday').onclick = () => { this.d = todayISO(); this.draw(); };
+    document.querySelectorAll('#cMode button').forEach(b => b.onclick = () => this.setMode(b.dataset.v));
+    $('#cQ').oninput = e => { this.q = e.target.value; this.draw(); }; $('#cRe').onclick = () => this.load();
+    await this.load(); },
+  setMode(m, d){ this.mode = m; store.set('vp_cal_mode', m); if (d) this.d = d; this.draw(); },
+  async load(){ try { this.notes = (await API.getMeta('cal_notes')) || {}; } catch { this.notes = {}; }
+    try { this.plans = await API.shipPlans(); } catch { this.plans = null; }
+    this.shipped = {}; try { const S = await ShipPage.load(true); S.lines.forEach(L => { if (L.jobs.length === 1) { const j = L.jobs[0].job_ticket; this.shipped[j] = (this.shipped[j] || 0) + (+L.shipped || 0); } }); } catch {}
+    try { this.rows = (await API.progressOpen()).filter(r => !r.closed && !r.cancelled); } catch (e) { $('#cBody').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; } this.draw(); },
+  // งานที่มีแผนทยอยส่ง → แตกเป็นรายการตามรอบ (แทนกำหนดส่งเดียว)
+  roundsOf(job){ const P = (this.plans || []).filter(p => p.job_ticket === job).sort((a, b) => String(a.plan_date).localeCompare(String(b.plan_date))), sh = this.shipped[job] || 0; let cum = 0;
+    return P.map((p, i) => { cum += +p.qty || 0; return {...p, idx: i + 1, n: P.length, auto: !p.done && +p.qty > 0 && cum <= sh, ok: !!p.done || (+p.qty > 0 && cum <= sh)}; }); },
+  entries(){ const out = []; this.rows.forEach(r => { const P = this.roundsOf(r.job_ticket); if (!P.length) return out.push(r);
+      P.forEach(p => out.push({...r, due_date: String(p.plan_date).slice(0, 10), _p: p})); }); return out; },
+  qOf(r){ return r._p && +r._p.qty ? +r._p.qty : (+r.order_qty || 0); },
+  cu(r){ return String(r.customer_name || '').replace(/\s*\(สำนักงานใหญ่\)|บริษัท\s*|\s*จำกัด/g, '').trim(); },
+  chip(r, t, big){ let [c, l] = this.st(r); const p = r._p; if (p && p.ok) { c = 'st-ready'; l = 'ส่งรอบนี้แล้ว'; } const late = r.due_date && r.due_date < t && c !== 'st-ready';
+    return `<div class="cal-j ${c}${late ? ' late' : ''}${big ? ' big' : ''}${p ? ' plan' + (p.ok ? ' pdone' : '') : ''}" data-j="${esc(r.job_ticket)}"${p ? ` data-pid="${p.id}"` : ''} ${Office.ro ? '' : 'draggable="true"'} title="${esc(`JOB ${r.job_ticket} · ${l}${p ? `\n🚚 รอบ ${p.idx}/${p.n}${+p.qty ? ' · ' + fmtN(p.qty) : ''}${p.note ? ' · ' + p.note : ''}` : ''}\n${r.customer_name || ''}\n${r.product_code ? r.product_code + ' · ' : ''}${r.product_name || ''}\nสั่ง ${fmtN(r.order_qty)} · พร้อมส่ง ${fmtN(r.ready_qty)}${r.due_date ? '\nกำหนดส่ง ' + fmtD(r.due_date) : ''}`)}">
+      <div class="cj1">${p ? `<em class="cj-r">${p.ok ? '✓' : '🚚'}${p.idx}/${p.n}${+p.qty ? ' · ' + fmtN(p.qty) : ''}</em>` : ''}<b>${esc(r.job_ticket)}</b><span>${esc(this.cu(r))}</span></div>${big ? `<div class="cj2">${r.product_code ? `<b>${esc(r.product_code)}</b> ` : ''}${esc(r.product_name || '')}</div><div class="cj3">${esc(l)} · สั่ง ${fmtN(r.order_qty)}${+r.ready_qty ? ` · พร้อม ${fmtN(r.ready_qty)}` : ''}</div>` : ''}</div>`; },
+  notesHTML(k){ return (this.notes[k] || []).map(n => `<div class="cal-note" data-nt="${k}" title="${esc((n.by ? n.by + ' · ' : '') + (n.at ? fmtT(n.at) : ''))}">📝 ${esc(n.t)}</div>`).join(''); },
+  draw(){ const t = todayISO(), q = this.q.trim(), md = this.mode, [y, mo] = this.d.split('-').map(Number);
+    document.querySelectorAll('#cMode button').forEach(b => b.classList.toggle('on', b.dataset.v === md));
+    const R = this.entries().filter(r => qHit([r.job_ticket, r.customer_name, r.product_name, r.product_code, r.po_no].join(' '), q));
+    const by = new Map(); R.forEach(r => { if (r.due_date) { const k = String(r.due_date).slice(0, 10); (by.get(k) || by.set(k, []).get(k)).push(r); } });
+    const sort = A => A.sort((a, b) => this.st(a)[0].localeCompare(this.st(b)[0]) || a.job_ticket.localeCompare(b.job_ticket));
+    const ro = Office.ro, addBtn = k => ro ? '' : `<button class="cal-add" data-nt="${k}" title="เพิ่มหมายเหตุ">📝</button>`;
+    let first;
+    if (md === 'day') { first = this.d; const d = new Date(first + 'T00:00:00Z'), i = (d.getUTCDay() + 6) % 7, A = sort(by.get(first) || []);
+      $('#cTitle').innerHTML = `<span class="cal-dt dw${i}">วัน${this.DOW[i]}</span> ${d.getUTCDate()} ${this.TH[d.getUTCMonth()]} ${d.getUTCFullYear() + 543}${first === t ? ' <small class="cal-tg">วันนี้</small>' : ''}`;
+      const sum = f => A.reduce((a, r) => a + (+f(r) || 0), 0), cnt = {}; A.forEach(r => { const l = this.st(r)[1]; cnt[l] = (cnt[l] || 0) + 1; });
+      $('#cBody').innerHTML = `<div class="cal-day dw${i}" data-day="${first}">
+        <div class="cal-dsum"><div><b>${A.length}</b><small>งานครบกำหนด</small></div><div><b>${fmtN(sum(r => this.qOf(r)))}</b><small>ดวงที่ต้องส่ง</small></div><div><b>${fmtN(sum(r => r.ready_qty))}</b><small>พร้อมส่งแล้ว</small></div>
+          <div class="cal-dst">${Object.entries(cnt).map(([l, n]) => `<span>${esc(l)} <b>${n}</b></span>`).join('')}</div>${addBtn(first).replace('📝</button>', '📝 เพิ่มหมายเหตุ</button>').replace('class="cal-add"', 'class="btn ghost sm" style="margin-left:auto"')}</div>
+        ${this.notesHTML(first)}
+        ${A.length ? `<div class="tbl-wrap"><table class="trk cal-dtb sh-cmp"><thead><tr><th>JOB</th><th>ลูกค้า</th><th>รหัสสินค้า / ชื่องาน</th><th>PO</th><th class="num">ยอดสั่ง</th><th class="num">พร้อมส่ง</th><th>พิมพ์</th><th>ไดคัท</th><th>QC</th><th>สถานะ</th>${ro ? '' : '<th></th>'}</tr></thead><tbody>
+          ${A.map(r => { let [c, l] = this.st(r); const pp = r._p; if (pp && pp.ok) { c = 'st-ready'; l = 'ส่งรอบนี้แล้ว'; } return `<tr><td><b>${esc(r.job_ticket)}</b>${pp ? `<br><small class="cal-pill" style="border-color:#1e3a8a;background:#e0e7ff">🚚 รอบ ${pp.idx}/${pp.n}${+pp.qty ? ' · ' + fmtN(pp.qty) : ''}</small>` : ''}</td><td>${esc(r.customer_name || '')}</td><td>${r.product_code ? `<b style="color:#1d4ed8">${esc(r.product_code)}</b><br>` : ''}${esc(r.product_name || '')}</td><td>${esc(r.po_no || '-')}</td>
+            <td class="num">${fmtN(r.order_qty)}</td><td class="num"><b>${fmtN(r.ready_qty)}</b></td><td>${esc(r.print_status || '-')}</td><td>${esc(r.diecut_status || '-')}</td><td>${esc(r.qc_status || '-')}</td><td><span class="cal-pill ${c}">${esc(l)}</span></td>
+            ${ro ? '' : `<td><button class="btn ghost sm" data-mv="${esc(r.job_ticket)}">${pp ? '🚚 แผนส่ง' : '📅 เลื่อน'}</button></td>`}</tr>`; }).join('')}</tbody></table></div>` : '<div class="cal-empty" style="margin:30px 0">ไม่มีงานครบกำหนดวันนี้</div>'}</div>`;
+      document.querySelectorAll('#cBody [data-mv]').forEach(b => b.onclick = () => { const r = this.rows.find(x => x.job_ticket === b.dataset.mv); if (r && this.roundsOf(r.job_ticket).length) return ShipPlan.open(r, () => this.load()); if (r) DueEdit.open([{job_ticket: r.job_ticket, due_date: r.due_date, customer_name: r.customer_name, product_name: r.product_name, product_code: r.product_code, order_qty: r.order_qty, ready_qty: r.ready_qty, po_no: r.po_no}], () => this.load()); }); }
+    else if (md === 'week') { first = this.mon(this.d); const last = this.add(first, 6), dF = new Date(first + 'T00:00:00Z'), dL = new Date(last + 'T00:00:00Z');
+      $('#cTitle').textContent = `${dF.getUTCDate()} ${this.THS[dF.getUTCMonth()]}${dF.getUTCFullYear() !== dL.getUTCFullYear() ? ' ' + (dF.getUTCFullYear() + 543) : ''} – ${dL.getUTCDate()} ${this.THS[dL.getUTCMonth()]} ${dL.getUTCFullYear() + 543}`;
+      $('#cBody').innerHTML = `<div class="cal-g wk">${[0, 1, 2, 3, 4, 5, 6].map(i => { const k = this.add(first, i), d = new Date(k + 'T00:00:00Z'), A = sort(by.get(k) || []);
+        return `<div class="cal-d wk dw${(i + 6) % 7}${d.getUTCDay() === 0 ? ' sun' : ''}${k === t ? ' today' : ''}" data-day="${k}">
+          <div class="cal-wh"><span class="cal-dn" data-dv="${k}" title="ดูรายวัน">${d.getUTCDate()}</span><div><b>${this.DOW[(i + 6) % 7]}</b><small>${this.THS[d.getUTCMonth()]} ${d.getUTCFullYear() + 543}</small></div>${addBtn(k)}</div>
+          ${A.length ? `<div class="cal-cnt">${A.length} งาน · ${fmtN(A.reduce((a, r) => a + this.qOf(r), 0))} ดวง</div>` : ''}
+          ${this.notesHTML(k)}${A.map(r => this.chip(r, t, true)).join('') || '<div class="cal-empty">—</div>'}</div>`; }).join('')}</div>`; }
+    else if (md === 'month') { const f1 = `${y}-${String(mo).padStart(2, '0')}-01`; first = this.mon(f1);
+      $('#cTitle').textContent = `${this.TH[mo - 1]} ${y + 543}`;
+      const days = []; for (let i = 0; i < 42; i++) { const k = this.add(first, i); if (i >= 35 && +k.slice(5, 7) !== mo) break; days.push(k); }
+      $('#cBody').innerHTML = `<div class="cal-g">${['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'].map((h, i) => `<div class="cal-h dw${(i + 6) % 7}">${h}</div>`).join('')}
+        ${days.map(k => { const A = sort(by.get(k) || []), d = new Date(k + 'T00:00:00Z'), lim = this.exp[k] ? 99 : 4, q2 = A.reduce((a, r) => a + this.qOf(r), 0);
+          return `<div class="cal-d dw${(d.getUTCDay() + 6) % 7}${+k.slice(5, 7) !== mo ? ' out' : ''}${d.getUTCDay() === 0 ? ' sun' : ''}${k === t ? ' today' : ''}" data-day="${k}">
+            <div class="cal-n"><span class="cal-dn" data-dv="${k}" title="ดูรายวัน">${d.getUTCDate()}</span>${addBtn(k)}${A.length ? `<small>${A.length} งาน · ${fmtN(q2)}</small>` : ''}</div>
+            ${this.notesHTML(k)}${A.slice(0, lim).map(r => this.chip(r, t)).join('')}${A.length > lim ? `<div class="cal-more" data-x="${k}">+ อีก ${A.length - lim} งาน</div>` : ''}</div>`; }).join('')}</div>`; }
+    else { first = `${y}-01-01`; $('#cTitle').textContent = `ปี ${y + 543}`;
+      const mx = Math.max(1, ...[...by.entries()].filter(([k]) => k.startsWith(y + '-')).map(([, A]) => A.length));
+      $('#cBody').innerHTML = `<div class="cal-yr">${this.TH.map((mn, mi) => { const f1 = `${y}-${String(mi + 1).padStart(2, '0')}-01`, s0 = this.mon(f1), cells = [];
+          let jobs = 0; for (let i = 0; i < 42; i++) { const k = this.add(s0, i); if (i >= 35 && +k.slice(5, 7) !== mi + 1) break; cells.push(k); if (+k.slice(5, 7) === mi + 1) jobs += (by.get(k) || []).length; }
+          return `<div class="cal-ym"><div class="cal-ymh" data-mo="${f1}"><b>${mn}</b>${jobs ? `<small>${jobs} งาน</small>` : ''}</div><div class="cal-ymg">${['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((h, i) => `<i class="dw${(i + 6) % 7}">${h}</i>`).join('')}
+            ${cells.map(k => { if (+k.slice(5, 7) !== mi + 1) return '<span></span>'; const A = by.get(k) || [], n = A.length, late = A.some(r => k < t && this.st(r)[0] !== 'st-ready'), nt = (this.notes[k] || []).length;
+              return `<span class="cal-yd${k === t ? ' today' : ''}${new Date(k + 'T00:00:00Z').getUTCDay() === 0 ? ' sun' : ''}${late ? ' late' : ''}" data-dv="${k}" style="${n ? `background:rgba(37,99,235,${(0.15 + 0.7 * n / mx).toFixed(2)});color:${n / mx > .5 ? '#fff' : '#0f172a'}` : ''}" title="${fmtD(k)}${n ? ` · ${n} งาน` : ''}${nt ? ` · หมายเหตุ ${nt}` : ''}">${+k.slice(8)}${nt ? '<em></em>' : ''}</span>`; }).join('')}</div></div>`; }).join('')}</div>
+        <div class="hint" style="margin-top:6px">สีเข้ม = มีงานครบกำหนดมาก · กรอบแดง = มีงานเลยกำหนด · จุดเหลือง = มีหมายเหตุ · คลิกวันที่เพื่อดูรายวัน · คลิกชื่อเดือนเพื่อดูทั้งเดือน</div>`; }
+    const late = md === 'year' ? [] : R.filter(r => r.due_date && r.due_date < first && !(r._p && r._p.ok) && this.st(r)[0] !== 'st-ready').sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+    $('#cLate').innerHTML = late.length ? `<div class="cal-box red"><b>⏰ เลยกำหนดก่อนช่วงนี้ ${late.length} งาน</b> <small class="hint">(ลากไปวางในปฏิทินเพื่อเลื่อนได้${q ? ' · กรองด้วย "' + esc(q) + '"' : ' · พิมพ์ชื่อลูกค้าในช่องค้นหาเพื่อกรองก่อนเลื่อนทีเดียว'})</small>${ro ? '' : ` <button class="btn ghost sm" id="cLateAll">📅 เลื่อนทั้งหมด ${late.length} งาน</button>`}
+      <div class="cal-row">${late.map(r => this.chip(r, t).replace('</b>', `</b><small class="cal-od">${fmtD(r.due_date).slice(0, 5)}</small>`)).join('')}</div></div>` : '';
+    $('#cLateAll') && ($('#cLateAll').onclick = () => DueEdit.open(late.map(r => ({job_ticket: r.job_ticket, due_date: r.due_date, customer_name: r.customer_name, product_name: r.product_name})), () => this.load()));
+    const none = md === 'year' ? [] : R.filter(r => !r.due_date);
+    $('#cNone').innerHTML = none.length ? `<div class="cal-box"><b>ยังไม่ระบุกำหนดส่ง ${none.length} งาน</b> <small class="hint">(ลากไปวางในปฏิทินเพื่อกำหนดวันส่ง)</small><div class="cal-row">${none.map(r => this.chip(r, t)).join('')}</div></div>` : '';
+    const find = j => this.rows.find(r => r.job_ticket === j), findP = id => (this.plans || []).find(p => String(p.id) === String(id));
+    document.querySelectorAll('#rpBody .cal-more').forEach(b => b.onclick = () => { this.exp[b.dataset.x] = 1; this.draw(); });
+    document.querySelectorAll('#rpBody [data-nt]').forEach(b => b.onclick = e => { e.stopPropagation(); this.noteDlg(b.dataset.nt); });
+    document.querySelectorAll('#rpBody [data-wk]').forEach(b => b.onclick = () => this.setMode('week', b.dataset.wk));
+    document.querySelectorAll('#rpBody [data-dv]').forEach(b => b.onclick = () => this.setMode('day', b.dataset.dv));
+    document.querySelectorAll('#rpBody [data-mo]').forEach(b => b.onclick = () => this.setMode('month', b.dataset.mo));
+    document.querySelectorAll('#rpBody .cal-j').forEach(el => {
+      el.onclick = () => { const r = find(el.dataset.j); if (!r) return; if (ro) return this.info(r); if (el.dataset.pid || this.roundsOf(r.job_ticket).length) return ShipPlan.open(r, () => this.load()); DueEdit.open([{job_ticket: r.job_ticket, due_date: r.due_date, customer_name: r.customer_name, product_name: r.product_name, product_code: r.product_code, order_qty: r.order_qty, ready_qty: r.ready_qty, po_no: r.po_no}], () => this.load()); };
+      el.ondragstart = e => { e.dataTransfer.setData('text/plain', el.dataset.pid ? 'P:' + el.dataset.pid : el.dataset.j); e.dataTransfer.effectAllowed = 'move'; el.classList.add('drag'); }; el.ondragend = () => el.classList.remove('drag'); });
+    if (ro) return;
+    document.querySelectorAll('#cBody .cal-d').forEach(c => {
+      c.ondragover = e => { e.preventDefault(); c.classList.add('over'); }; c.ondragleave = () => c.classList.remove('over');
+      c.ondrop = async e => { e.preventDefault(); c.classList.remove('over'); const dt = e.dataTransfer.getData('text/plain'), nd = c.dataset.day;
+        if (dt.startsWith('P:')) { const p = findP(dt.slice(2)), r = p && find(p.job_ticket); if (!p || !r || String(p.plan_date).slice(0, 10) === nd) return;
+          if (!(await Office.confirm(`เลื่อนรอบส่ง JOB ${r.job_ticket}${+p.qty ? ' (' + fmtN(p.qty) + ')' : ''}\n${r.customer_name || ''}\n\nจาก ${fmtD(p.plan_date)} → ${fmtD(nd)} ?`))) return;
+          try { const L = (this.plans || []).filter(x => x.job_ticket === r.job_ticket).map(x => x === p ? {...x, plan_date: nd} : x); await ShipPlan.save(r, L); toast('เลื่อนรอบส่งแล้ว'); this.load(); } catch (er) { toast(er.message); } return; }
+        const r = find(dt); if (!r || String(r.due_date || '').slice(0, 10) === nd) return;
+        if (!(await Office.confirm(`เลื่อนกำหนดส่ง JOB ${r.job_ticket}\n${r.customer_name || ''}\n${r.product_code ? r.product_code + ' · ' : ''}${r.product_name || ''}\n\nจาก ${r.due_date ? fmtD(r.due_date) : 'ไม่ระบุ'} → ${fmtD(nd)} ?`))) return;
+        try { await API.updateWorkOrder(r.job_ticket, {due_date: nd}); r.due_date = nd; toast(`เลื่อน JOB ${r.job_ticket} เป็น ${fmtD(nd)} แล้ว`); this.draw(); } catch (er) { toast(er.message); } }; });
+  },
+  // หมายเหตุรายวัน (เก็บใน app_meta 'cal_notes' = {วันที่: [{t, by, at}]}) — ไม่มีผลกับส่วนอื่น
+  async saveNotes(fn){ let cur = {}; try { cur = (await API.getMeta('cal_notes')) || {}; } catch {} fn(cur); Object.keys(cur).forEach(k => { if (!cur[k]?.length) delete cur[k]; });
+    await API.setMeta('cal_notes', cur); this.notes = cur; },
+  noteDlg(k){ const L = this.notes[k] || [], ro = Office.ro, d = $('#dlg');
+    $('#dlgBody').innerHTML = `<h3>📝 หมายเหตุวันที่ ${fmtD(k)}</h3>
+      ${L.length ? L.map((n, i) => `<div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:6px"><div class="cal-note" style="flex:1;cursor:default;font-size:13px">${esc(n.t)}<br><small style="color:#a16207">${esc(n.by || '')}${n.at ? ' · ' + fmtT(n.at) : ''}</small></div>
+        ${ro ? '' : `<button class="btn ghost sm" data-ne="${i}">✏️</button><button class="btn ghost sm" data-nd="${i}" style="color:var(--bad)">🗑</button>`}</div>`).join('') : '<div class="hint" style="margin-bottom:6px">ยังไม่มีหมายเหตุ</div>'}
+      ${ro ? '' : `<label id="nt_l">เพิ่มหมายเหตุ</label><textarea id="nt_t" class="field" rows="3" placeholder="เช่น งานควอลิตี้ ลูกค้าขอก่อนบางส่วน 50,000 ดวง"></textarea>`}
+      <div class="acts"><button class="btn ghost" id="nt_x">ปิด</button>${ro ? '' : '<button class="btn" id="nt_ok">💾 บันทึก</button>'}</div>`;
+    if (!d.open) d.showModal(); let edit = -1;
+    $('#nt_x').onclick = () => d.close(); if (ro) return; setTimeout(() => $('#nt_t')?.focus(), 50);
+    document.querySelectorAll('#dlgBody [data-ne]').forEach(b => b.onclick = () => { edit = +b.dataset.ne; $('#nt_t').value = L[edit].t; $('#nt_l').textContent = 'แก้หมายเหตุ'; $('#nt_t').focus(); });
+    document.querySelectorAll('#dlgBody [data-nd]').forEach(b => b.onclick = async () => { const n = L[+b.dataset.nd];
+      try { await this.saveNotes(c => { c[k] = (c[k] || []).filter(x => !(x.t === n.t && x.at === n.at)); }); toast('ลบหมายเหตุแล้ว'); this.draw(); this.noteDlg(k); } catch (e) { toast(e.message); } });
+    $('#nt_ok').onclick = async () => { const t = $('#nt_t').value.trim(); if (!t) return toast('พิมพ์หมายเหตุก่อน'); const by = String(Office.user?.email || '').split('@')[0], at = new Date().toISOString();
+      try { await this.saveNotes(c => { c[k] ||= []; if (edit >= 0) { const o = L[edit], i = c[k].findIndex(x => x.t === o.t && x.at === o.at); if (i >= 0) c[k][i] = {...c[k][i], t, by, at}; else c[k].push({t, by, at}); } else c[k].push({t, by, at}); });
+        toast('บันทึกหมายเหตุแล้ว'); this.draw(); this.noteDlg(k); } catch (e) { toast(e.message); } }; },
+  info(r){ const [, l] = this.st(r); $('#dlgBody').innerHTML = `<h3>JOB ${esc(r.job_ticket)}</h3><div style="line-height:1.5;font-size:14px;color:#0f172a"><div style="font-weight:700">${esc(r.customer_name || '')}</div><div>${r.product_code ? `<b style="color:#1d4ed8">${esc(r.product_code)}</b> · ` : ''}${esc(r.product_name || '')}</div></div>
+      <table class="trk" style="margin-top:6px"><tr><td>กำหนดส่ง</td><td><b>${r.due_date ? fmtD(r.due_date) : '-'}</b></td></tr><tr><td>สถานะ</td><td>${esc(l)} · พิมพ์ ${esc(r.print_status || '-')} · QC ${esc(r.qc_status || '-')}</td></tr>
+      <tr><td>ยอดสั่ง / พร้อมส่ง</td><td>${fmtN(r.order_qty)} / ${fmtN(r.ready_qty)}</td></tr><tr><td>PO</td><td>${esc(r.po_no || '-')}</td></tr></table><div class="acts"><button class="btn" id="ci_x">ปิด</button></div>`;
+    const d = $('#dlg'); d.showModal(); $('#ci_x').onclick = () => d.close(); }
+};
+
 /* ---------- แก้กำหนดส่งแบบเร็ว (1 JOB หรือหลาย JOB พร้อมกัน) ---------- */
 const DueEdit = {
   open(list, onDone){   // list = [{job_ticket, due_date, customer_name, product_name}]
@@ -3933,7 +4166,10 @@ const DueEdit = {
     const one = list.length === 1, w = list[0], t = todayISO();
     const add = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
     $('#dlgBody').innerHTML = `<h3>📅 แก้กำหนดส่ง ${one ? 'JOB ' + esc(w.job_ticket) : list.length + ' JOB'}</h3>
-      ${one ? `<div class="hint" style="margin-bottom:8px">${esc(w.customer_name || '')}<br>${esc(w.product_name || '')}<br>กำหนดส่งเดิม: <b>${w.due_date ? fmtD(w.due_date) : 'ไม่ระบุ'}</b></div>`
+      ${one ? `<div style="margin-bottom:8px;line-height:1.5;font-size:14px;color:#0f172a"><div style="font-weight:700">${esc(w.customer_name || '')}</div>
+          <div>${w.product_code ? `<b style="color:#1d4ed8">${esc(w.product_code)}</b> · ` : ''}${esc(w.product_name || '')}</div>
+          ${w.order_qty != null ? `<div>ยอดสั่ง <b>${fmtN(w.order_qty)}</b>${w.ready_qty != null ? ` · พร้อมส่ง <b>${fmtN(w.ready_qty)}</b>` : ''}${w.po_no ? ` · PO <b>${esc(w.po_no)}</b>` : ''}</div>` : ''}
+          <div>กำหนดส่งเดิม: <b>${w.due_date ? fmtD(w.due_date) : 'ไม่ระบุ'}</b></div></div>`
         : `<div class="hint" style="margin-bottom:8px;max-height:120px;overflow:auto">${list.map(x => `${esc(x.job_ticket)} · เดิม ${x.due_date ? fmtD(x.due_date) : '–'}`).join('<br>')}</div>`}
       <div class="seg" style="flex-wrap:wrap;margin-bottom:8px"><button data-m="set" class="on">ตั้งวันใหม่</button><button data-m="shift">เลื่อนจากวันเดิม</button></div>
       <div id="de_set"><label>กำหนดส่งใหม่</label><input id="de_d" class="field" placeholder="วว/ดด/ปปปป" value="${one && w.due_date ? isoToTh(w.due_date) : ''}" style="max-width:180px">
@@ -3941,8 +4177,9 @@ const DueEdit = {
         <div class="hint">ปุ่มลัดนับจากวันนี้ (${isoToTh(t)})</div></div>
       <div id="de_shift" class="hidden"><label>เลื่อนออกไปอีก</label><div class="de-q">${[1, 2, 3, 5, 7, 14].map(n => `<button class="btn ghost sm" data-s="${n}">+${n} วัน</button>`).join('')}<button class="btn ghost sm" data-s="-1">−1 วัน</button></div>
         <div class="hint" id="de_prev">เลือกจำนวนวัน แล้วกดบันทึก (JOB ที่ไม่มีวันเดิม จะนับจากวันนี้)</div></div>
-      <div class="acts"><button class="btn ghost" id="de_x">ยกเลิก</button><button class="btn" id="de_ok">💾 บันทึก</button></div>`;
+      <div class="acts">${one && typeof ShipPlan !== 'undefined' ? '<button class="btn ghost" id="de_plan" style="margin-right:auto">🚚 แผนทยอยส่ง (หลายรอบ)</button>' : ''}<button class="btn ghost" id="de_x">ยกเลิก</button><button class="btn" id="de_ok">💾 บันทึก</button></div>`;
     const d = $('#dlg'); if (!d.open) d.showModal();
+    $('#de_plan') && ($('#de_plan').onclick = () => ShipPlan.open(w, onDone));
     let mode = 'set', shift = 0;
     document.querySelectorAll('#dlgBody .seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('#dlgBody .seg button').forEach(x => x.classList.toggle('on', x === b));
       $('#de_set').classList.toggle('hidden', mode !== 'set'); $('#de_shift').classList.toggle('hidden', mode !== 'shift'); });
@@ -5671,13 +5908,14 @@ const JobSum = {
 const Reports = {
   view: store.get('vp_rview', 'machine'),
   page(){
-    $('#page').innerHTML = `<div class="toolbar"><div class="seg" id="rvSeg"><button data-v="machine">🖨️ สถานะเครื่องพิมพ์</button><button data-v="history">📑 ประวัติการเปิดใบสั่งผลิต</button><button data-v="waste">♻️ ของเสีย</button><button data-v="mat">🧻 การใช้กระดาษ</button><button data-v="ontime">✅ ส่งตรงเวลา</button><button data-v="backlog">⏰ งานค้างตามกำหนดส่ง</button><button data-v="aging">📦 สต็อกค้างนาน</button><button data-v="daily">📅 ผลผลิตรายวัน</button><button data-v="lead">⏱ Lead time</button><button data-v="jobsum">📄 สรุปงาน</button><button data-v="subcon">🏭 งานซับคอน</button><button data-v="wreason">⚠️ สาเหตุของเสีย</button><button data-v="queue">🗓 คิวเครื่อง</button><button data-v="speed">⚡ ความเร็วเครื่อง</button><button data-v="shipbl">📦 สินค้าค้างส่ง</button><button data-v="shipr">🚚 การจัดส่ง</button></div></div><div id="rpBody"></div>`;
+    $('#page').innerHTML = `<div class="toolbar"><div class="seg" id="rvSeg"><button data-v="machine">🖨️ สถานะเครื่องพิมพ์</button><button data-v="history">📑 ประวัติการเปิดใบสั่งผลิต</button><button data-v="waste">♻️ ของเสีย</button><button data-v="mat">🧻 การใช้กระดาษ</button><button data-v="ontime">✅ ส่งตรงเวลา</button><button data-v="cal">📆 ปฏิทินส่งงาน</button><button data-v="backlog">⏰ งานค้างตามกำหนดส่ง</button><button data-v="aging">📦 สต็อกค้างนาน</button><button data-v="daily">📅 ผลผลิตรายวัน</button><button data-v="lead">⏱ Lead time</button><button data-v="jobsum">📄 สรุปงาน</button><button data-v="subcon">🏭 งานซับคอน</button><button data-v="wreason">⚠️ สาเหตุของเสีย</button><button data-v="queue">🗓 คิวเครื่อง</button><button data-v="speed">⚡ ความเร็วเครื่อง</button><button data-v="shipbl">📦 สินค้าค้างส่ง</button><button data-v="shipr">🚚 การจัดส่ง</button></div></div><div id="rpBody"></div>`;
     document.querySelectorAll('#rvSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === this.view); b.onclick = () => { this.view = b.dataset.v; store.set('vp_rview', this.view); this.page(); }; });
     if (this.view === 'waste' || this.view === 'mat') return PivotRpt.page(this.view);
     if (this.view === 'queue') return QueuePlan.page();
     if (this.view === 'speed') return SpeedRpt.page();
     if (this.view === 'jobsum') return JobSum.page();
     if (this.view === 'subcon') return SubconRpt.page();
+    if (this.view === 'cal') return CalPage.page();
     if (this.view === 'wreason') return WasteRpt.page();
     if (Kpi.VIEWS[this.view]) return Kpi.page(this.view);
     (this.view === 'history' ? HistoryRpt : MachineDash).page();
@@ -5763,7 +6001,8 @@ const HomePage = {
       { k:'wotable', ic:'📋', c:'#1f5c3a', t:'WORKORDER (ตารางค้นหา)', go:() => Office.go('wotable') },
       { k:'print',   ic:'🖨️', c:'#475569', t:'พิมพ์ใบสั่งผลิต + QR', go:() => Office.go('qr') },
       { k:'paper',   ic:'📦', c:'#a21caf', t:'แจ้งสั่งกระดาษ', go:() => Office.go('paper') },
-      { k:'ship',    ic:'🚚', c:'#0f766e', t:'จัดส่ง (ค้างส่งตาม PO / สต็อก)', go:() => Office.go('ship') } ]},
+      { k:'ship',    ic:'🚚', c:'#0f766e', t:'จัดส่ง (ค้างส่งตาม PO / สต็อก)', go:() => Office.go('ship') },
+      { k:'cal',     ic:'📆', c:'#1d4ed8', t:'ปฏิทินส่งงาน', go:() => Office.go('cal') } ]},
     { g:'การผลิต / QC', items:[
       { k:'inbox',   ic:'📲', c:'#c25a00', t:'ตรวจข้อมูลสแกน', badge:'pending', go:() => Office.go('inbox') },
       { k:'qcrec',   ic:'🔬', c:'#0e6ba8', t:'บันทึก QC / ออก COA', go:() => window.open(location.origin + location.pathname.replace(/[^/]*$/, '') + 'qc.html', '_blank') },
@@ -5808,7 +6047,7 @@ const HomePage = {
         <div class="home-stats" id="hmStats">
           <div class="st" data-k="inbox"><span>ข้อมูลสแกนรอตรวจ</span><b id="s1">…</b></div>
           <div class="st" data-k="track"><span>JOB ที่ยังไม่ปิด</span><b id="s2">…</b></div>
-          <div class="st warn" data-k="track"><span>ใกล้ / เลยกำหนดส่ง (7 วัน)</span><b id="s3">…</b></div>
+          <div class="st warn" data-k="cal" title="เปิดปฏิทินส่งงาน"><span>ใกล้ / เลยกำหนดส่ง (7 วัน)</span><b id="s3">…</b></div>
           <div class="st ok" data-k="stock"><span>สินค้าที่มีสต็อก</span><b id="s4">…</b></div>
           <div class="st leave vpack-leave-board" data-mode="card" title="คนลา (จากระบบลางาน V-pack)"><span>🏖 วันนี้ลา</span><b>…</b></div>
         </div>
@@ -6080,6 +6319,7 @@ const Office = {
           <button class="tab" data-t="qs" style="--tc:#4338ca">PO ควาร์ค</button>
           <button class="tab" data-t="paper" style="--tc:#a21caf">สั่งกระดาษ <span class="badge hidden" id="ppBadge"></span></button>
           <button class="tab" data-t="ship" style="--tc:#0f766e">จัดส่ง</button>
+          <button class="tab" data-t="cal" style="--tc:#1d4ed8">📆 ปฏิทิน</button>
           <button class="tab" data-t="qr" style="--tc:#475569">พิมพ์ใบสั่ง</button>
           <button class="tab" data-t="master" style="--tc:#9d174d">ฐานข้อมูล</button>
           <button class="tab" data-t="emp" style="--tc:#b91c1c">พนักงาน</button>
@@ -6122,11 +6362,12 @@ const Office = {
           <button class="tab" data-t="reports" style="--tc:#15803d">📈 รายงาน</button>
           <button class="tab" data-t="paper" style="--tc:#a21caf">📦 สั่งกระดาษ</button>
           <button class="tab" data-t="ship" style="--tc:#0d9488">🚚 จัดส่ง</button>
+          <button class="tab" data-t="cal" style="--tc:#1d4ed8">📆 ปฏิทิน</button>
           ${this.viewer ? '' : `<a class="tab" href="${location.pathname}" style="--tc:#475569;text-decoration:none">🏠 ระบบเต็ม</a>`}
         </nav>
         <div class="who"><span class="who-u" title="${esc(s.email)}">👤 ${esc(String(s.email).split('@')[0])}${this.viewer ? ' <small>(ดูอย่างเดียว)</small>' : ''}</span>${USE_DEMO ? '' : '<button class="btn ghost sm" id="logout">ออก</button>'}</div>
       </div></div><div class="page" id="page"></div>`;
-    this.boss = true; this.bossTabs = ['boss', 'reports', 'paper', 'ship'];
+    this.boss = true; this.bossTabs = ['boss', 'reports', 'paper', 'ship', 'cal'];
     document.querySelectorAll('.tab[data-t]').forEach(b => b.onclick = () => this.go(b.dataset.t));
     $('#logout')?.addEventListener('click', async () => { await API.logout(); location.reload(); });
     $('#logoHome').onclick = () => this.go('boss');
@@ -6146,7 +6387,7 @@ const Office = {
     if (this.boss && !(this.bossTabs || ['boss', 'reports', 'paper']).includes(t)) { if (this.ro) toast('บัญชีนี้เปิดหน้านี้ไม่ได้'); else { location.href = location.pathname; return; } t = (this.bossTabs || ['boss'])[0]; }
     this.tab = t; if (!this.boss) store.set('vp_tab', t);
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-    ({home:()=>HomePage.page(), wo:()=>WOForm.page(), wotable:()=>WOTable.page(), inbox:()=>this.inboxPage(), progress:()=>this.progressPage(), qr:()=>this.qrPage(), emp:()=>this.empPage(), master:()=>MasterPage.page(), maint:()=>Maint.page(), reports:()=>Reports.page(), boss:()=>BossPage.page(), oscan:()=>OfficeScan.page(), paper:()=>PaperPage.page(), ship:()=>ShipPage.page(), so:()=>SOPage.page(), qs:()=>QSPage.page()})[t]();
+    ({cal:()=>{ $('#page').innerHTML = '<div id="rpBody"></div>'; CalPage.page(); }, home:()=>HomePage.page(), wo:()=>WOForm.page(), wotable:()=>WOTable.page(), inbox:()=>this.inboxPage(), progress:()=>this.progressPage(), qr:()=>this.qrPage(), emp:()=>this.empPage(), master:()=>MasterPage.page(), maint:()=>Maint.page(), reports:()=>Reports.page(), boss:()=>BossPage.page(), oscan:()=>OfficeScan.page(), paper:()=>PaperPage.page(), ship:()=>ShipPage.page(), so:()=>SOPage.page(), qs:()=>QSPage.page()})[t]();
   },
 
   /* ----- รอตรวจ ----- */
