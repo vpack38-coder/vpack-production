@@ -189,6 +189,7 @@ table.sh-cmp th,table.sh-cmp td{padding:2px 7px!important;line-height:1.35}table
 .cal-pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;border-left:4px solid}.cal-pill.st-ready{background:#dcfce7;border-color:#16a34a}.cal-pill.st-qc{background:#ccfbf1;border-color:#0d9488}.cal-pill.st-prod{background:#ede9fe;border-color:#7c3aed}.cal-pill.st-wait{background:#f1f5f9;border-color:#94a3b8}
 .cal-dtb td{vertical-align:top}.cal-dt{padding:2px 10px;border-radius:8px;color:#fff;font-size:16px}.cal-dt.dw0{color:#422006}.cal-tg{background:#1e3a8a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;vertical-align:3px}
 .cal-day.dw0{border-top-color:#eab308}.cal-dt.dw0{background:#eab308}.cal-day.dw1{border-top-color:#ec4899}.cal-dt.dw1{background:#ec4899}.cal-day.dw2{border-top-color:#16a34a}.cal-dt.dw2{background:#16a34a}.cal-day.dw3{border-top-color:#ea580c}.cal-dt.dw3{background:#ea580c}.cal-day.dw4{border-top-color:#0284c7}.cal-dt.dw4{background:#0284c7}.cal-day.dw5{border-top-color:#7c3aed}.cal-dt.dw5{background:#7c3aed}.cal-day.dw6{border-top-color:#dc2626}.cal-dt.dw6{background:#dc2626}
+.cal-j .cj-po{color:#1d4ed8}.cal-j .cj-jb{color:#0f172a;font-weight:700}.cal-j.late .cj1 .cj-po{color:#b91c1c}
 .cal-j .cj-r{font-style:normal;background:#1e3a8a;color:#fff;border-radius:4px;padding:0 4px;font-size:10.5px;flex:0 0 auto}.cal-j.pdone{opacity:.6}.cal-j.pdone .cj-r{background:#16a34a}
 .sp-dw{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:2px 10px;cursor:pointer}
 #scanPop{position:fixed;right:16px;bottom:16px;z-index:9999;width:380px;background:#fff;border:2px solid #c2410c;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px;animation:sppIn .25s ease-out}
@@ -198,6 +199,9 @@ table.sh-cmp th,table.sh-cmp td{padding:2px 7px!important;line-height:1.35}table
 #scanPop .spp-l{padding:6px 10px;max-height:220px;overflow:auto;line-height:1.55}#scanPop .spp-l>div{border-bottom:1px dashed #e2e8f0;padding:2px 0}
 #scanPop .spp-t{color:#c2410c;font-weight:700}#scanPop .spp-l small{color:#475569}
 #scanPop .spp-a{display:flex;gap:6px;padding:6px 10px 9px}
+.ot-t td{vertical-align:top}.ot-t tr.ot-nd td{border-top:2px solid #cbd5e1}.ot-sun{background:#fee2e2;color:#b91c1c;border-radius:4px;padding:0 5px}
+.ot-j{display:inline-block;margin:1px 4px 1px 0;padding:1px 7px;border-radius:6px;background:#ede9fe;border-left:3px solid #7c3aed;font-size:12px;cursor:pointer;white-space:nowrap}
+.ot-j.late{background:#fef3c7;border-color:#d97706}.ot-j.cont{background:#f1f5f9;border-color:#94a3b8;color:#334155}.ot-j small{color:#64748b}
 .cal-d.today{border-color:#1e3a8a;box-shadow:0 0 0 3px #c7d2fe}
 @media (max-width:900px){.cal-yr{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-g.wk{grid-template-columns:1fr}.cal-g.wk .cal-d{min-height:0}}
 dialog.wide{max-width:min(1500px,96vw);width:96vw}dialog.wide .tbl-wrap{max-height:74vh!important}dialog.wide td.pn{min-width:300px}dialog.wide td.cu{min-width:220px}
@@ -674,6 +678,7 @@ table.trk.xl tr.is-closed td{color:#4b5563}
 /* Dashboard เครื่องพิมพ์ */
 .md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
 .md-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:5px solid #cbd5e1}
+.md-card.md-qc .md-h b{color:#0f766e}
 .md-card.busy{border-top-color:#16a34a}
 .md-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.md-h b{font-size:15px;color:#1f3a68}
 .md-badge{font-size:12.5px;white-space:nowrap}
@@ -927,6 +932,7 @@ function exprInput(el, out){ if (!el) return; const show = () => { const r = qty
 const rollLen = w => { const m = String(w?.remark || '').match(/ม้วน(?:ละ)?\s*([\d,]+(?:\.\d+)?)\s*(?:เมตร|ม\.)/); return m ? +m[1].replace(/,/g, '') : 1000; };
 const rollEst = (w, rolls, len) => { const rp = +w?.repeat_mm, a = +w?.across || 1, r = +w?.die_rows || 1, dv = +w?.run_div || 1000;
   return rp > 0 && rolls > 0 && len > 0 ? Math.round(rolls * len * dv * a * r / rp) : null; };
+const QC_WORKERS = ['อรนุช', 'อำนาจ'];   // คนทำ QC จริง (ไม่นับคนที่สแกนยอดส่งแทน)
 const PAUSE_ST = 'พักงาน (ถูกแทรก)', isPause = v => /พักงาน/.test(v || '');
 const DEPT = {
   prod: { title:'แผนกผลิต', statuses:['กำลังทำ','ทยอยส่ง','เสร็จแล้ว','พักงาน (ถูกแทรก)'], final:'เสร็จแล้ว', steps:['พิมพ์','ไดคัท'] },
@@ -1147,6 +1153,9 @@ const Demo = {
     const js = new Set(L.map(r => r.job_ticket)); return {logs: L, wo: d.wo.filter(w => js.has(w.job_ticket))}; },
   async woBrief(jobs){ const S = new Set(jobs); return this.db().wo.filter(w => S.has(w.job_ticket)); },
   async progressOpen(){ return (await this.progress('', true, false)).filter(r => !r.closed && !r.cancelled); },
+  async woBrief(jobs){ const S = new Set(jobs); return this.db().wo.filter(w => S.has(w.job_ticket)); },
+  async lastQc(jobs){ const S = new Set(jobs); return this.db().qc_logs.filter(l => S.has(l.job_ticket)).sort((a, b) => String(a.logged_at).localeCompare(String(b.logged_at))); },
+  async openPo(){ return this.db().wo.filter(w => !w.closed).map(w => ({job_ticket: w.job_ticket, po_no: w.po_no})); },
   async subconList(){ return this.db().wo.filter(w => w.subcon && !w.cancelled); },
   async queueWo(){ return this.db().wo.filter(w => !w.closed && !w.cancelled).map(w => ({job_ticket: w.job_ticket, total_m: w.total_m, run_m: w.run_m, repeat_mm: w.repeat_mm, across: w.across, die_rows: w.die_rows, run_div: w.run_div, diecut_machine: w.diecut_machine})); },
   async setMeta(k, v){ const d = this.db(); (d.meta ||= {})[k] = v; this.save(); },
@@ -1464,6 +1473,10 @@ const Live = {
   },
   async woBrief(jobs){ const out = []; for (let k = 0; k < jobs.length; k += 150) out.push(...this.chk(await this.sb.from('work_orders').select('job_ticket,customer_name,product_name,machine,diecut_machine').in('job_ticket', jobs.slice(k, k + 150)))); return out; },
   async progressOpen(){ return (await this.pageAll(() => this.sb.from('v_job_progress').select('*').eq('closed', false).eq('cancelled', false).order('job_ticket'))).map(r => stockOnlyFix(r)); },
+  async woBrief(jobs){ let out = []; for (let k = 0; k < jobs.length; k += 150) out = out.concat(this.chk(await this.sb.from('work_orders').select('job_ticket,customer_name,product_name,machine,diecut_machine').in('job_ticket', jobs.slice(k, k + 150)))); return out; },
+  async lastQc(jobs){ let out = []; for (let k = 0; k < jobs.length; k += 150) out = out.concat(await this.pageAll(() => this.sb.from('qc_logs').select('job_ticket,employee_name,status,logged_at').in('job_ticket', jobs.slice(k, k + 150)).order('logged_at')));
+    return out; },
+  async openPo(){ return this.pageAll(() => this.sb.from('work_orders').select('job_ticket,po_no').not('closed', 'is', true).order('job_ticket')); },   // v_job_progress ไม่มี po_no
   async subconList(){ const C = 'job_ticket,customer_name,product_name,po_no,due_date,order_qty,closed,subcon_vendor,subcon_steps,subcon_sent,subcon_due,subcon_back,subcon_cost,subcon_bill,subcon', Q = cols => this.pageAll(() => this.sb.from('work_orders').select(cols).eq('subcon', true).not('cancelled', 'is', true).order('job_ticket'));
     try { return await Q(C + ',subcon_out_qty,subcon_out_rolls,subcon_back_qty,subcon_back_rolls'); } catch { try { return await Q(C); } catch { return []; } } },
   async queueWo(){ return this.pageAll(() => this.sb.from('work_orders').select('job_ticket,total_m,run_m,repeat_mm,across,die_rows,run_div,diecut_machine').not('closed', 'is', true).order('job_ticket')); },
@@ -3698,7 +3711,7 @@ const MachineDash = {
     box.innerHTML = `<div class="toolbar" style="margin:0 0 10px">
         <div class="seg" id="mdSeg"><button data-v="run">กำลังทำ</button><button data-v="queue">คิวรอผลิต (ยังไม่เริ่ม)</button><button data-v="open">ทุกงานที่ยังไม่ปิด</button></div>
         <button class="btn ghost sm" id="mdRe">↻ รีเฟรช</button><span class="wt-info" id="mdInfo"></span>
-        <div class="sp"></div><span class="hint">สถานะมาจากยอดสแกน "พิมพ์" ล่าสุดที่อนุมัติแล้ว · รีเฟรชเองทุก 1 นาที</span></div>
+        <div class="sp"></div><span class="hint">สถานะมาจากยอดสแกนล่าสุดที่อนุมัติแล้ว (พิมพ์ / QC) · รีเฟรชเองทุก 1 นาที</span></div>
       <div id="mdBody"><div class="empty">กำลังโหลด…</div></div>`;
     document.querySelectorAll('#mdSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === this.mode); b.onclick = () => { this.mode = b.dataset.v; store.set('vp_md_mode', this.mode); this.page(); }; });
     $('#mdRe').onclick = () => this.load();
@@ -3727,9 +3740,32 @@ const MachineDash = {
           <div class="md-bar"><i class="${bar(pct(r))}" style="width:${pct(r)}%"></i></div>
           <div class="md-n"><span>ผลิตแล้ว ${fmtN(Math.max(+r.prod_qty || 0, +r.print_qty || 0))} / ${fmtN(r.order_qty)} (${pct(r)}%)</span><span>${r.printer && r.printer !== '-' ? '👷 ' + esc(r.printer) : ''}${r.last_prod_at ? ' · ' + fmtT(r.last_prod_at) : ''}</span></div></div>`).join('')
           : `<div class="md-empty">— ไม่มีงาน${this.mode === 'run' ? 'ที่กำลังทำ' : this.mode === 'queue' ? 'รอคิว' : ''} —</div>`}</div>`; };
+    // ---- ฝ่าย QC: แยกการ์ดตามคน QC (คนที่สแกน QC ล่าสุดของ JOB นั้น) ----
+    const qRun = r => /กำลัง|ทยอย/.test(r.qc_status || ''), qJobs = rows.filter(r => qRun(r) || isPause(r.qc_status));
+    let qcHTML = '';
+    try { const [LQ, E] = await Promise.all([qJobs.length ? API.lastQc(qJobs.map(r => r.job_ticket)) : [], API.employees().catch(() => [])]);
+      // เฉพาะคนทำ QC จริง 2 คน (คนอื่นที่แค่สแกนยอดส่งแทน ไม่นับ)
+      const QCW = QC_WORKERS, isW = n => QCW.some(k => String(n || '').includes(k));
+      // งานอยู่ในการ์ดของทุกคนที่เคยสแกนงานนั้น จนกว่าจะส่งยอดสุดท้าย (ทยอยส่ง = ยังกำลังทำ)
+      const mine = new Map(); LQ.forEach(l => { if (isW(l.employee_name)) mine.set(l.employee_name + '|' + l.job_ticket, l); });
+      const has = r => [...mine.keys()].some(k => k.endsWith('|' + r.job_ticket)), who = {has: j => [...mine.keys()].some(k => k.endsWith('|' + j))};
+      const staff = [...new Set(E.filter(e => isW(e.name) && e.active !== false).map(e => e.name).concat([...mine.values()].map(l => l.employee_name)))];
+      QCW.forEach(k => { if (!staff.some(n => n.includes(k))) staff.push(k); });
+      const of = n => qJobs.filter(r => mine.has(n + '|' + r.job_ticket)).sort((a, b) => isPause(a.qc_status) - isPause(b.qc_status) || String(mine.get(n + '|' + b.job_ticket).logged_at).localeCompare(String(mine.get(n + '|' + a.job_ticket).logged_at)));
+      const qp = r => { const o = +r.order_qty || 0, d = +r.eff_qc || +r.qc_qty || 0; return o ? Math.min(100, Math.round(d / o * 100)) : 0; };
+      const qcard = n => { const js = of(n), run = js.filter(qRun).length, pz = js.length - run, lbl = r => isPause(r.qc_status) ? r.qc_status : 'กำลังทำ';
+        return `<div class="md-card md-qc ${run ? 'busy' : 'idle'}"><div class="md-h"><b>🔍 QC · ${esc(n)}</b><span class="md-badge">${run ? `🟢 กำลังทำ ${run} งาน` : '⚪ ว่าง'}${pz ? ` · ⏸ พัก ${pz} งาน` : ''}</span></div>
+          ${js.length ? js.map(r => { const l = mine.get(n + '|' + r.job_ticket); return `<div class="md-job ${isPause(r.qc_status) ? 'md-pause' : ''}" data-open="${esc(r.job_ticket)}">
+            <div class="md-j1"><a href="#" class="jl">${esc(r.job_ticket)}</a><span class="st ${stc(lbl(r))}">${esc(lbl(r))}</span><span class="md-due ${r.due_date && r.due_date < todayISO() ? 'late' : ''}" data-due="${esc(r.job_ticket)}" title="แตะเพื่อแก้กำหนดส่ง">${r.due_date ? 'ส่ง ' + fmtD(r.due_date) : 'ไม่ระบุวันส่ง'}</span></div>
+            <div class="md-c">${esc(r.customer_name || '')}</div><div class="md-p">${esc(r.product_name || '')}</div>
+            <div class="md-bar"><i class="${bar(qp(r))}" style="width:${qp(r)}%"></i></div>
+            <div class="md-n"><span>QC แล้ว ${fmtN(+r.eff_qc || +r.qc_qty || 0)} / ${fmtN(r.order_qty)} (${qp(r)}%)</span><span>${l?.logged_at ? 'สแกนล่าสุด ' + fmtT(l.logged_at) : ''}</span></div></div>`; }).join('')
+          : '<div class="md-empty">— ไม่มีงานที่กำลังทำ —</div>'}</div>`; };
+      qcHTML = `<h4 style="margin:18px 0 6px;color:#0f766e">🔍 ฝ่าย QC — กำลังทำ ${qJobs.filter(r => has(r) && qRun(r)).length} งาน <small class="hint" style="font-weight:400">· งานค้างอยู่ในการ์ดของทุกคนที่สแกนงานนั้น จนกว่าจะส่งยอดสุดท้าย</small></h4><div class="md-grid">${staff.map(qcard).join('')}</div>`;
+    } catch (e) { qcHTML = `<div class="hint">โหลดสถานะ QC ไม่ได้: ${esc(e.message)}</div>`; }
     const tot = pick.reduce((a, r) => a + (+r.order_qty || 0), 0);
     $('#mdInfo').textContent = `${fmtN(pick.length)} งาน · รวม ${fmtN(tot)} ดวง · อัปเดต ${fmtT(new Date().toISOString()).split(' ')[1]}`;
-    $('#mdBody').innerHTML = `<div class="md-grid">${machines.map(card).join('')}</div>
+    $('#mdBody').innerHTML = `<div class="md-grid">${machines.map(card).join('')}</div>${qcHTML}
       <h4 style="margin:18px 0 6px;color:#1f3a68">ตารางสรุป (แบบ DASHBOARD_LOAD)</h4>
       <div class="card tbl-wrap"><table class="trk"><thead><tr><th>เครื่องพิมพ์</th><th>JOB TICKET</th><th>ชื่อลูกค้า</th><th>ชื่อสินค้าที่ผลิต</th><th>สถานะผลิต</th><th class="num">จำนวนที่สั่งผลิต (ดวง)</th></tr></thead><tbody>
       ${machines.filter(m => by(m).length).map(m => by(m).map((r, i) => `<tr><td>${i ? '' : `<b>${esc(m)}</b>`}</td><td><a href="#" class="jl" data-open="${esc(r.job_ticket)}">${esc(r.job_ticket)}</a></td><td class="cu">${esc(r.customer_name || '')}</td><td class="pn">${esc(r.product_name || '')}</td><td>${r.print_status ? `<span class="st ${stc(r.print_status)}">${esc(r.print_status)}</span>` : ''}</td><td class="num">${fmtN(r.order_qty)}</td></tr>`).join('')
@@ -4001,7 +4037,7 @@ const ShipPlan = {
     const d = $('#dlg'), t = todayISO(), add = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
     const remain = () => Math.max(0, (+w.order_qty || 0) - sh);
     const draw = () => { let cum = 0;
-      $('#dlgBody').innerHTML = `<h3>🚚 แผนทยอยส่ง · JOB ${esc(w.job_ticket)}</h3>
+      $('#dlgBody').innerHTML = `<h3>🚚 แผนทยอยส่ง · ${w.po_no ? `PO <span style="color:#1d4ed8">${esc(w.po_no)}</span> · ` : ''}JOB ${esc(w.job_ticket)}</h3>
         <div style="line-height:1.5;font-size:14px;color:#0f172a;margin-bottom:6px"><b>${esc(w.customer_name || '')}</b><br>${w.product_code ? `<b style="color:#1d4ed8">${esc(w.product_code)}</b> · ` : ''}${esc(w.product_name || '')}
           <br>ยอดสั่ง <b>${fmtN(w.order_qty)}</b> · ส่งแล้ว <b>${fmtN(sh)}</b> · คงเหลือ <b style="color:#c2410c">${fmtN(remain())}</b></div>
         <div class="card" style="padding:8px;margin-bottom:8px;background:#f8fafc"><b>⚡ สร้างรอบอัตโนมัติ</b>
@@ -4053,7 +4089,7 @@ const CalPage = {
         <div class="seg" id="cMode">${[['day', 'วัน'], ['week', 'สัปดาห์'], ['month', 'เดือน'], ['year', 'ปี']].map(([k, l]) => `<button data-v="${k}">${l}</button>`).join('')}</div>
         <div class="cal-navb"><button class="cal-nb" id="cPrev" title="ก่อนหน้า">‹</button><button class="cal-today" id="cToday">วันนี้</button><button class="cal-nb" id="cNext" title="ถัดไป">›</button></div>
         <div class="cal-title" id="cTitle"></div>
-        <input id="cQ" class="field" style="max-width:230px" placeholder="🔍 ค้นหา JOB / ลูกค้า / รหัส / สินค้า" value="${esc(this.q)}">
+        <input id="cQ" class="field" style="max-width:230px" placeholder="🔍 ค้นหา PO / JOB / ลูกค้า / รหัส / สินค้า" value="${esc(this.q)}">
         <span class="sp"></span><button class="btn ghost sm" id="cRe" title="โหลดใหม่">↻</button></div>
       <div class="cal-lg"><span><i class="st-wait"></i>ยังไม่เริ่ม</span><span><i class="st-prod"></i>กำลังผลิต</span><span><i class="st-qc"></i>QC / แพ็ค</span><span><i class="st-ready"></i>พร้อมส่ง</span><span><i class="late"></i>เลยกำหนด</span><span><i class="nt"></i>หมายเหตุ</span>
         <span class="hint" style="margin-left:auto">${Office.ro ? 'คลิกงานเพื่อดูรายละเอียด' : 'ลากงานไปวันอื่น = เลื่อนกำหนดส่ง · คลิกงาน = แก้กำหนดส่ง · 📝 = หมายเหตุ'}</span></div>
@@ -4067,7 +4103,9 @@ const CalPage = {
   async load(){ try { this.notes = (await API.getMeta('cal_notes')) || {}; } catch { this.notes = {}; }
     try { this.plans = await API.shipPlans(); } catch { this.plans = null; }
     this.shipped = {}; try { const S = await ShipPage.load(true); S.lines.forEach(L => { if (L.jobs.length === 1) { const j = L.jobs[0].job_ticket; this.shipped[j] = (this.shipped[j] || 0) + (+L.shipped || 0); } }); } catch {}
-    try { this.rows = (await API.progressOpen()).filter(r => !r.closed && !r.cancelled); } catch (e) { $('#cBody').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; } this.draw(); },
+    try { this.rows = (await API.progressOpen()).filter(r => !r.closed && !r.cancelled); } catch (e) { $('#cBody').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    try { const M = new Map((await API.openPo()).map(w => [w.job_ticket, w.po_no])); this.rows.forEach(r => { if (!r.po_no && M.get(r.job_ticket)) r.po_no = M.get(r.job_ticket); }); } catch {}
+    this.draw(); },
   // งานที่มีแผนทยอยส่ง → แตกเป็นรายการตามรอบ (แทนกำหนดส่งเดียว)
   roundsOf(job){ const P = (this.plans || []).filter(p => p.job_ticket === job).sort((a, b) => String(a.plan_date).localeCompare(String(b.plan_date))), sh = this.shipped[job] || 0; let cum = 0;
     return P.map((p, i) => { cum += +p.qty || 0; return {...p, idx: i + 1, n: P.length, auto: !p.done && +p.qty > 0 && cum <= sh, ok: !!p.done || (+p.qty > 0 && cum <= sh)}; }); },
@@ -4076,8 +4114,8 @@ const CalPage = {
   qOf(r){ return r._p && +r._p.qty ? +r._p.qty : (+r.order_qty || 0); },
   cu(r){ return String(r.customer_name || '').replace(/\s*\(สำนักงานใหญ่\)|บริษัท\s*|\s*จำกัด/g, '').trim(); },
   chip(r, t, big){ let [c, l] = this.st(r); const p = r._p; if (p && p.ok) { c = 'st-ready'; l = 'ส่งรอบนี้แล้ว'; } const late = r.due_date && r.due_date < t && c !== 'st-ready';
-    return `<div class="cal-j ${c}${late ? ' late' : ''}${big ? ' big' : ''}${p ? ' plan' + (p.ok ? ' pdone' : '') : ''}" data-j="${esc(r.job_ticket)}"${p ? ` data-pid="${p.id}"` : ''} ${Office.ro ? '' : 'draggable="true"'} title="${esc(`JOB ${r.job_ticket} · ${l}${p ? `\n🚚 รอบ ${p.idx}/${p.n}${+p.qty ? ' · ' + fmtN(p.qty) : ''}${p.note ? ' · ' + p.note : ''}` : ''}\n${r.customer_name || ''}\n${r.product_code ? r.product_code + ' · ' : ''}${r.product_name || ''}\nสั่ง ${fmtN(r.order_qty)} · พร้อมส่ง ${fmtN(r.ready_qty)}${r.due_date ? '\nกำหนดส่ง ' + fmtD(r.due_date) : ''}`)}">
-      <div class="cj1">${p ? `<em class="cj-r">${p.ok ? '✓' : '🚚'}${p.idx}/${p.n}${+p.qty ? ' · ' + fmtN(p.qty) : ''}</em>` : ''}<b>${esc(r.job_ticket)}</b><span>${esc(this.cu(r))}</span></div>${big ? `<div class="cj2">${r.product_code ? `<b>${esc(r.product_code)}</b> ` : ''}${esc(r.product_name || '')}</div><div class="cj3">${esc(l)} · สั่ง ${fmtN(r.order_qty)}${+r.ready_qty ? ` · พร้อม ${fmtN(r.ready_qty)}` : ''}</div>` : ''}</div>`; },
+    return `<div class="cal-j ${c}${late ? ' late' : ''}${big ? ' big' : ''}${p ? ' plan' + (p.ok ? ' pdone' : '') : ''}" data-j="${esc(r.job_ticket)}"${p ? ` data-pid="${p.id}"` : ''} ${Office.ro ? '' : 'draggable="true"'} title="${esc(`${r.po_no ? 'PO ' + r.po_no + ' · ' : ''}JOB ${r.job_ticket} · ${l}${p ? `\n🚚 รอบ ${p.idx}/${p.n}${+p.qty ? ' · ' + fmtN(p.qty) : ''}${p.note ? ' · ' + p.note : ''}` : ''}\n${r.customer_name || ''}\n${r.product_code ? r.product_code + ' · ' : ''}${r.product_name || ''}\nสั่ง ${fmtN(r.order_qty)} · พร้อมส่ง ${fmtN(r.ready_qty)}${r.due_date ? '\nกำหนดส่ง ' + fmtD(r.due_date) : ''}`)}">
+      <div class="cj1">${p ? `<em class="cj-r">${p.ok ? '✓' : '🚚'}${p.idx}/${p.n}${+p.qty ? ' · ' + fmtN(p.qty) : ''}</em>` : ''}${r.po_no ? `<b class="cj-jb">${esc(r.job_ticket)}</b><b class="cj-po">${esc(r.po_no)}</b>` : `<b>${esc(r.job_ticket)}</b>`}<span>${esc(this.cu(r))}</span></div>${big ? `<div class="cj2">${r.product_code ? `<b>${esc(r.product_code)}</b> ` : ''}${esc(r.product_name || '')}</div><div class="cj3">${esc(l)} · สั่ง ${fmtN(r.order_qty)}${+r.ready_qty ? ` · พร้อม ${fmtN(r.ready_qty)}` : ''}</div>` : ''}</div>`; },
   notesHTML(k){ return (this.notes[k] || []).map(n => `<div class="cal-note" data-nt="${k}" title="${esc((n.by ? n.by + ' · ' : '') + (n.at ? fmtT(n.at) : ''))}">📝 ${esc(n.t)}</div>`).join(''); },
   draw(){ const t = todayISO(), q = this.q.trim(), md = this.mode, [y, mo] = this.d.split('-').map(Number);
     document.querySelectorAll('#cMode button').forEach(b => b.classList.toggle('on', b.dataset.v === md));
@@ -4093,8 +4131,8 @@ const CalPage = {
         <div class="cal-dsum"><div><b>${A.length}</b><small>งานครบกำหนด</small></div><div><b>${fmtN(sum(r => this.qOf(r)))}</b><small>ดวงที่ต้องส่ง</small></div><div><b>${fmtN(sum(r => r.ready_qty))}</b><small>พร้อมส่งแล้ว</small></div>
           <div class="cal-dst">${Object.entries(cnt).map(([l, n]) => `<span>${esc(l)} <b>${n}</b></span>`).join('')}</div>${addBtn(first).replace('📝</button>', '📝 เพิ่มหมายเหตุ</button>').replace('class="cal-add"', 'class="btn ghost sm" style="margin-left:auto"')}</div>
         ${this.notesHTML(first)}
-        ${A.length ? `<div class="tbl-wrap"><table class="trk cal-dtb sh-cmp"><thead><tr><th>JOB</th><th>ลูกค้า</th><th>รหัสสินค้า / ชื่องาน</th><th>PO</th><th class="num">ยอดสั่ง</th><th class="num">พร้อมส่ง</th><th>พิมพ์</th><th>ไดคัท</th><th>QC</th><th>สถานะ</th>${ro ? '' : '<th></th>'}</tr></thead><tbody>
-          ${A.map(r => { let [c, l] = this.st(r); const pp = r._p; if (pp && pp.ok) { c = 'st-ready'; l = 'ส่งรอบนี้แล้ว'; } return `<tr><td><b>${esc(r.job_ticket)}</b>${pp ? `<br><small class="cal-pill" style="border-color:#1e3a8a;background:#e0e7ff">🚚 รอบ ${pp.idx}/${pp.n}${+pp.qty ? ' · ' + fmtN(pp.qty) : ''}</small>` : ''}</td><td>${esc(r.customer_name || '')}</td><td>${r.product_code ? `<b style="color:#1d4ed8">${esc(r.product_code)}</b><br>` : ''}${esc(r.product_name || '')}</td><td>${esc(r.po_no || '-')}</td>
+        ${A.length ? `<div class="tbl-wrap"><table class="trk cal-dtb sh-cmp"><thead><tr><th>PO</th><th>JOB</th><th>ลูกค้า</th><th>รหัสสินค้า / ชื่องาน</th><th class="num">ยอดสั่ง</th><th class="num">พร้อมส่ง</th><th>พิมพ์</th><th>ไดคัท</th><th>QC</th><th>สถานะ</th>${ro ? '' : '<th></th>'}</tr></thead><tbody>
+          ${A.map(r => { let [c, l] = this.st(r); const pp = r._p; if (pp && pp.ok) { c = 'st-ready'; l = 'ส่งรอบนี้แล้ว'; } return `<tr><td><b style="color:#1d4ed8;white-space:nowrap">${esc(r.po_no || '-')}</b></td><td><b>${esc(r.job_ticket)}</b>${pp ? `<br><small class="cal-pill" style="border-color:#1e3a8a;background:#e0e7ff">🚚 รอบ ${pp.idx}/${pp.n}${+pp.qty ? ' · ' + fmtN(pp.qty) : ''}</small>` : ''}</td><td>${esc(r.customer_name || '')}</td><td>${r.product_code ? `<b style="color:#1d4ed8">${esc(r.product_code)}</b><br>` : ''}${esc(r.product_name || '')}</td>
             <td class="num">${fmtN(r.order_qty)}</td><td class="num"><b>${fmtN(r.ready_qty)}</b></td><td>${esc(r.print_status || '-')}</td><td>${esc(r.diecut_status || '-')}</td><td>${esc(r.qc_status || '-')}</td><td><span class="cal-pill ${c}">${esc(l)}</span></td>
             ${ro ? '' : `<td><button class="btn ghost sm" data-mv="${esc(r.job_ticket)}">${pp ? '🚚 แผนส่ง' : '📅 เลื่อน'}</button></td>`}</tr>`; }).join('')}</tbody></table></div>` : '<div class="cal-empty" style="margin:30px 0">ไม่มีงานครบกำหนดวันนี้</div>'}</div>`;
       document.querySelectorAll('#cBody [data-mv]').forEach(b => b.onclick = () => { const r = this.rows.find(x => x.job_ticket === b.dataset.mv); if (r && this.roundsOf(r.job_ticket).length) return ShipPlan.open(r, () => this.load()); if (r) DueEdit.open([{job_ticket: r.job_ticket, due_date: r.due_date, customer_name: r.customer_name, product_name: r.product_name, product_code: r.product_code, order_qty: r.order_qty, ready_qty: r.ready_qty, po_no: r.po_no}], () => this.load()); }); }
@@ -5769,7 +5807,19 @@ const JobSum = {
   dlOf(D, w, L){ if (L) return L.dl; return D.dl.filter(d => !d.ship_ignore && ((d.job_ticket && d.job_ticket.trim() === w.job_ticket) || (!NO_REF(w.po_no) && d.po_no && ShipPage.key(d.po_no, d.product_code) === ShipPage.wkey(w)))); },
   amt(d, P){ return d.amount != null && d.amount !== '' ? +d.amount : P ? Math.round(P.price * ShipPage.eq(d) * 100) / 100 : null; },
   // ----- เตรียมข้อมูล 1 JOB -----
+  // เวลาสแกนนิ้ว HIP Time (ถ้านำเข้าไว้ในรายงานโอที) — ใช้หาเวลาเลิก OT จริงของคนทำแต่ละขั้นตอน
+  async hipLoad(){ if (this.HIP && Date.now() - this.HIP._at < 300000) return; const M = new Map(); M._at = Date.now();
+    try { const ms = (await API.getMeta('hip_months')) || []; for (const m of ms) { const H = (await API.getMeta('hip_' + m)) || {}; Object.entries(H).forEach(([k, v]) => { const [d, nm] = k.split('|'); if ((v.p || []).length >= 2) (M.get(d) || M.set(d, []).get(d)).push({nm, f: OtRpt.first(nm), p: v.p}); }); } } catch {}
+    this.HIP = M; },
+  hipExt(X, a, b, emp){ const H = this.HIP; if (!H || !H.size || !emp.length) return 0; const loc = x => new Date(x).getTime() + 7 * 3600e3, A = loc(a), B = loc(b); let n = 0;
+    const E = emp.map(e => ({n: OtRpt.norm(e), f: OtRpt.first(e)}));
+    for (let k = Math.floor(A / 864e5); k <= Math.floor(B / 864e5); k++) { const d = new Date(k * 864e5).toISOString().slice(0, 10), R = (H.get(d) || []).filter(h => E.some(e => e.n === h.nm || (e.f && e.f === h.f)));
+      if (!R.length) continue; const day = k * 864e5, sun = new Date(day).getUTCDay() === 0, inn = Math.min(...R.map(h => h.p[0])), out = Math.max(...R.map(h => h.p.at(-1)));
+      if (sun) { X[k] = [Math.min(X[k]?.[0] ?? Infinity, day + inn * 6e4), Math.max(X[k]?.[1] ?? 0, day + out * 6e4)]; if (Math.min(B, day + out * 6e4) > Math.max(A, day + inn * 6e4)) n++; }
+      else if (out >= OtRpt.END + OtRpt.min) { X[k] = [X[k] ? X[k][0] : day + out * 6e4, Math.max(X[k]?.[1] ?? 0, day + out * 6e4)]; if (Math.min(B, day + out * 6e4) > Math.max(A, day + OtRpt.END * 6e4)) n++; } }
+    return n; },
   async job(jt, D){
+    await this.hipLoad();
     const [w, lg, pr] = await Promise.all([API.getWorkOrder(jt), API.jobLogs(jt), API.progress(jt, false, false).catch(() => [])]);
     if (!w) throw new Error('ไม่พบ JOB ' + jt);
     const p = (pr || []).find(r => r.job_ticket === jt) || {}, L = this.lineOf(D, w), dl = this.dlOf(D, w, L).slice().sort((a, b) => (a.delivery_date || '').localeCompare(b.delivery_date || ''));
@@ -5790,10 +5840,11 @@ const JobSum = {
   dur(t, A, fin){ const L = A.filter(x => x.logged_at).sort((a, b) => String(a.logged_at).localeCompare(String(b.logged_at))); if (!L.length) return null;
     const endI = L.map(x => fin === 'สุดท้าย' ? /สุดท้าย/.test(x.status || '') : /เสร็จ/.test(x.status || '')).lastIndexOf(true), done = endI >= 0, last = done ? L[endI] : L.at(-1);
     const a = L[0].logged_at, b = last.logged_at, C = QueuePlan.cfg || QueuePlan.DEF, sh = +C.startH || 8, eh = +C.endH || 17;
-    const X = this.ext(L.map(x => x.logged_at));
+    const X = this.ext(L.map(x => x.logged_at)), emp = [...new Set(L.map(x => x.employee_name).filter(Boolean))];
+    const hip = this.hipExt(X, a, b, /QC/.test(t) ? emp.filter(e => QC_WORKERS.some(k => String(e).includes(k))) : emp);
     let pause = 0; L.forEach((x, i) => { if (isPause(x.status) && i < L.length - 1 && new Date(x.logged_at) < new Date(b)) pause += this.workMin(x.logged_at, L.slice(i + 1).find(y => !isPause(y.status))?.logged_at || b, sh, eh, X); });
     const wall = Math.max(0, (new Date(b) - new Date(a)) / 60000), work = Math.max(0, this.workMin(a, b, sh, eh, X) - pause), ot = Math.max(0, this.workMin(a, b, sh, eh, X) - this.workMin(a, b, sh, eh));
-    return {t, a, b, done, wall, work, ot, pause, n: L.length, ts: L.map(x => x.logged_at), emp: [...new Set(L.map(x => x.employee_name).filter(Boolean))]}; },
+    return {t, a, b, done, wall, work, ot, pause, hip, X, n: L.length, ts: L.map(x => x.logged_at), emp}; },
   // ช่วงสแกนจริงของแต่ละวัน (เวลาไทย) — ใช้ขยายเวลางานเมื่อมีสแกนก่อน 8:00 / หลัง 17:00 = OT (วันที่ไม่มีสแกนนอกเวลา ถือว่าไม่มี OT)
   ext(T){ const X = {}; T.forEach(t => { const v = new Date(t).getTime() + 7 * 3600e3, k = Math.floor(v / 864e5); X[k] = X[k] ? [Math.min(X[k][0], v), Math.max(X[k][1], v)] : [v, v]; }); return X; },
   workMin(a, b, sh, eh, X){ const loc = x => new Date(new Date(x).getTime() + 7 * 3600e3), A = loc(a), B = loc(b); if (!(B > A)) return 0; let m = 0;
@@ -5810,12 +5861,12 @@ const JobSum = {
   durHTML(x){ if (!x.DUR.length) return '';
     const C = QueuePlan.cfg || QueuePlan.DEF, sh = +C.startH || 8, eh = +C.endH || 17, qd = x.DUR.find(d => /QC/.test(d.t)),
       A0 = x.DUR.map(d => d.a).sort()[0], B0 = x.DUR.map(d => d.b).sort().at(-1), closed = !!(qd && qd.done), B1 = closed ? qd.b : B0,
-      X0 = this.ext(x.DUR.flatMap(d => d.ts)), wall0 = Math.max(0, (new Date(B1) - new Date(A0)) / 60000), work0 = this.workMin(A0, B1, sh, eh, X0), ot0 = Math.max(0, work0 - this.workMin(A0, B1, sh, eh));
+      X0 = x.DUR.reduce((M, d) => { Object.entries(d.X || {}).forEach(([k, v]) => { M[k] = M[k] ? [Math.min(M[k][0], v[0]), Math.max(M[k][1], v[1])] : v.slice(); }); return M; }, this.ext(x.DUR.flatMap(d => d.ts))), wall0 = Math.max(0, (new Date(B1) - new Date(A0)) / 60000), work0 = this.workMin(A0, B1, sh, eh, X0), ot0 = Math.max(0, work0 - this.workMin(A0, B1, sh, eh));
     return `<table style="margin-bottom:2mm"><thead><tr><th>ขั้นตอน</th><th>เริ่ม (สแกนแรก)</th><th>จบ (สแกนเสร็จ)</th><th class="num">ช่วงเวลารวม</th><th class="num">เวลาทำงาน</th><th class="num">ในนั้นเป็น OT</th><th class="num">หักพักงาน</th><th class="num">สแกน</th><th>ผู้ทำ</th></tr></thead><tbody>
-      ${x.DUR.map(d => `<tr><td><b>${d.t}</b></td><td>${fmtT(d.a)}</td><td>${fmtT(d.b)}${d.done ? '' : ' <small style="color:#b45309">(ยังไม่สแกนจบ · ใช้สแกนล่าสุด)</small>'}</td><td class="num">${this.hm(d.wall)}</td><td class="num"><b>${this.hm(d.work, 1)}</b></td><td class="num">${d.ot ? '<span style="color:#b45309">' + this.hm(d.ot, 1) + '</span>' : '-'}</td><td class="num">${d.pause ? this.hm(d.pause, 1) : '-'}</td><td class="num">${d.n}</td><td>${esc(d.emp.join(', '))}</td></tr>`).join('')}
+      ${x.DUR.map(d => `<tr><td><b>${d.t}</b></td><td>${fmtT(d.a)}</td><td>${fmtT(d.b)}${d.done ? '' : ' <small style="color:#b45309">(ยังไม่สแกนจบ · ใช้สแกนล่าสุด)</small>'}</td><td class="num">${this.hm(d.wall)}</td><td class="num"><b>${this.hm(d.work, 1)}</b></td><td class="num">${d.ot ? '<span style="color:#b45309">' + this.hm(d.ot, 1) + '</span>' + (d.hip ? `<br><small title="ใช้เวลาสแกนนิ้วออกจาก HIP Time">⏱ สแกนนิ้ว ${d.hip} วัน</small>` : '') : '-'}</td><td class="num">${d.pause ? this.hm(d.pause, 1) : '-'}</td><td class="num">${d.n}</td><td>${esc(d.emp.join(', '))}</td></tr>`).join('')}
       <tr><td colspan="4"><b>รวมเวลาทำงานทุกขั้นตอน</b></td><td class="num"><b>${this.hm(x.DUR.reduce((a, d) => a + d.work, 0), 1)}</b></td><td class="num">${(o => o ? this.hm(o, 1) : '-')(x.DUR.reduce((a, d) => a + d.ot, 0))}</td><td colspan="3"></td></tr>
       <tr style="background:#eef4ff"><td><b>🏁 ทั้ง JOB</b></td><td>${fmtT(A0)}</td><td>${fmtT(B1)} ${closed ? '<small style="color:#15803d">(ปิด JOB · QC ส่งยอดสุดท้าย)</small>' : '<small style="color:#b45309">(ยังไม่ปิด JOB · ใช้สแกนล่าสุด)</small>'}</td><td class="num"><b>${this.hm(wall0)}</b></td><td class="num"><b>${this.hm(work0, 1)}</b></td><td class="num">${ot0 ? this.hm(ot0, 1) : '-'}</td><td colspan="3"><small>สแกนแรกของ JOB → ปิด JOB (รวมช่วงรอระหว่างขั้นตอน)</small></td></tr></tbody></table>
-      <div class="js-note" style="margin:-1mm 0 2mm">เวลาทำงาน = นับเฉพาะ จ.–ส. ${pad2(sh)}:00–${pad2(eh)}:00 หักช่วงพักงาน (งานแทรก) · วันที่มีสแกนก่อน/หลังเวลานี้ นับเพิ่มถึงเวลาที่สแกนเป็น OT (เวลาเลิก OT จริงไม่ได้สแกน จึงนับถึงสแกนล่าสุดของวันนั้นเท่านั้น) · กลางคืน/วันอาทิตย์ที่ไม่มีสแกนไม่นับ · เป็นค่าประมาณจากเวลาสแกน ถ้าช่างสแกนย้อนหลังตัวเลขจะคลาดเคลื่อน</div>`; },
+      <div class="js-note" style="margin:-1mm 0 2mm">เวลาทำงาน = นับเฉพาะ จ.–ส. ${pad2(sh)}:00–${pad2(eh)}:00 หักช่วงพักงาน (งานแทรก) · OT = ถ้านำเข้าเวลาสแกนนิ้ว (HIP Time) ไว้ในรายงานโอที ใช้เวลาสแกนนิ้วออกจริงของคนทำขั้นตอนนั้น (QC นับเฉพาะคนทำ QC) · วันที่ไม่มีข้อมูลสแกนนิ้ว นับถึงสแกนงานล่าสุดของวันนั้นแทน · วันอาทิตย์นับเฉพาะวันที่มีคนมาทำ · เป็นค่าประมาณจากเวลาสแกน ถ้าช่างสแกนย้อนหลังตัวเลขจะคลาดเคลื่อน</div>`; },
   st(x){ const w = x.w; return w.cancelled ? '<span class="js-badge js-gray">ยกเลิก</span>' : w.closed ? '<span class="js-badge js-gray">ปิดจ๊อบแล้ว</span>' : '<span class="js-badge js-warn">ยังไม่ปิดจ๊อบ</span>'; },
   lateTxt(x){ return x.late == null ? '<span class="js-badge js-gray">ยังไม่ส่ง / ไม่มีกำหนด</span>' : x.late > 0 ? `<span class="js-badge js-bad">ช้า ${x.late} วัน</span>` : '<span class="js-badge js-ok">ทันกำหนด</span>'; },
   money: v => v == null ? '-' : Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}),
@@ -5919,18 +5970,114 @@ const JobSum = {
 const Reports = {
   view: store.get('vp_rview', 'machine'),
   page(){
-    $('#page').innerHTML = `<div class="toolbar"><div class="seg" id="rvSeg"><button data-v="machine">🖨️ สถานะเครื่องพิมพ์</button><button data-v="history">📑 ประวัติการเปิดใบสั่งผลิต</button><button data-v="waste">♻️ ของเสีย</button><button data-v="mat">🧻 การใช้กระดาษ</button><button data-v="ontime">✅ ส่งตรงเวลา</button><button data-v="cal">📆 ปฏิทินส่งงาน</button><button data-v="backlog">⏰ งานค้างตามกำหนดส่ง</button><button data-v="aging">📦 สต็อกค้างนาน</button><button data-v="daily">📅 ผลผลิตรายวัน</button><button data-v="lead">⏱ Lead time</button><button data-v="jobsum">📄 สรุปงาน</button><button data-v="subcon">🏭 งานซับคอน</button><button data-v="wreason">⚠️ สาเหตุของเสีย</button><button data-v="queue">🗓 คิวเครื่อง</button><button data-v="speed">⚡ ความเร็วเครื่อง</button><button data-v="shipbl">📦 สินค้าค้างส่ง</button><button data-v="shipr">🚚 การจัดส่ง</button></div></div><div id="rpBody"></div>`;
+    $('#page').innerHTML = `<div class="toolbar"><div class="seg" id="rvSeg"><button data-v="machine">🖨️ สถานะเครื่องพิมพ์</button><button data-v="history">📑 ประวัติการเปิดใบสั่งผลิต</button><button data-v="waste">♻️ ของเสีย</button><button data-v="mat">🧻 การใช้กระดาษ</button><button data-v="ontime">✅ ส่งตรงเวลา</button><button data-v="cal">📆 ปฏิทินส่งงาน</button><button data-v="backlog">⏰ งานค้างตามกำหนดส่ง</button><button data-v="aging">📦 สต็อกค้างนาน</button><button data-v="daily">📅 ผลผลิตรายวัน</button><button data-v="lead">⏱ Lead time</button><button data-v="jobsum">📄 สรุปงาน</button>${Office.shipping ? '' : '<button data-v="ot">🌙 โอที</button>'}<button data-v="subcon">🏭 งานซับคอน</button><button data-v="wreason">⚠️ สาเหตุของเสีย</button><button data-v="queue">🗓 คิวเครื่อง</button><button data-v="speed">⚡ ความเร็วเครื่อง</button><button data-v="shipbl">📦 สินค้าค้างส่ง</button><button data-v="shipr">🚚 การจัดส่ง</button></div></div><div id="rpBody"></div>`;
     document.querySelectorAll('#rvSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === this.view); b.onclick = () => { this.view = b.dataset.v; store.set('vp_rview', this.view); this.page(); }; });
     if (this.view === 'waste' || this.view === 'mat') return PivotRpt.page(this.view);
     if (this.view === 'queue') return QueuePlan.page();
     if (this.view === 'speed') return SpeedRpt.page();
     if (this.view === 'jobsum') return JobSum.page();
+    if (this.view === 'ot') { if (Office.shipping) { this.view = 'machine'; return this.page(); } return OtRpt.page(); }
     if (this.view === 'subcon') return SubconRpt.page();
     if (this.view === 'cal') return CalPage.page();
     if (this.view === 'wreason') return WasteRpt.page();
     if (Kpi.VIEWS[this.view]) return Kpi.page(this.view);
     (this.view === 'history' ? HistoryRpt : MachineDash).page();
   }
+};
+
+/* ================== 🌙 รายงานโอที — จากไฟล์สแกนนิ้ว HIP Time (ExportExcel) + งานที่สแกนใน MES ================== */
+const OtRpt = {
+  END: 17 * 60,                                      // เลิกงาน 17:00
+  min: store.get('vp_ot_min', 30),                   // ออกหลัง 17:00 เกินกี่นาทีถึงนับเป็นโอที
+  mon: store.get('vp_ot_mon', null), who: '',
+  norm(s){ return String(s || '').replace(/^\s*(นางสาว|นาง|นาย|น\.ส\.)\s*/, '').replace(/\s+(นางสาว|นาง|นาย|น\.ส\.)\s*$/, '').replace(/\s+/g, ' ').trim(); },
+  first(s){ return this.norm(s).split(' ')[0]; },
+  tm(v){ if (v === null || v === undefined || v === '') return null; if (typeof v === 'number') { const m = Math.round((v % 1) * 1440); return m; }
+    const m = String(v).trim().match(/^(\d{1,2})[:.](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; },
+  hm(m){ return m == null ? '' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
+  hrs(m){ return (m / 60).toFixed(2).replace(/\.?0+$/, ''); },
+  iso(v){ if (v instanceof Date) return new Date(v.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+    const m = String(v || '').trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/); if (!m) return null; let y = +m[3]; if (y > 2400) y -= 543;
+    return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; },
+  async page(){
+    $('#rpBody').innerHTML = `<div class="card" style="padding:10px 12px;margin-bottom:10px">
+        <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:8px">
+          ${Office.ro ? '' : '<label class="btn" style="cursor:pointer">📥 นำเข้าไฟล์ HIP Time<input type="file" id="otF" accept=".xlsx,.xls" hidden></label>'}
+          <select id="otMon" class="field" style="width:auto"></select>
+          <select id="otWho" class="field" style="width:auto"><option value="">ทุกคน</option></select>
+          <span>นับโอทีเมื่อออกหลัง 17:00 เกิน <input id="otMin" class="field" style="width:60px;text-align:right" inputmode="numeric" value="${this.min}"> นาที</span>
+          <div class="sp"></div><span class="hint" id="otInfo"></span></div>
+        <div class="hint" style="margin-top:4px">ไฟล์จาก HIP Time 4.0 → Export Excel (ลำดับ / รหัส / ชื่อ-นามสกุล / วันที่ / เวลา 1–4 / หมายเหตุ) · นำเข้าซ้ำได้ ข้อมูลวันเดียวกันจะถูกแทนที่ · งานที่ทำดูจากสแกนใน MES ของคนนั้นในวันนั้น + งานที่เขาเริ่มไว้แล้วยังไม่จบ</div></div>
+      <div id="otBody"><div class="empty">กำลังโหลด…</div></div>`;
+    $('#otF') && ($('#otF').onchange = e => { const f = e.target.files[0]; if (f) this.imp(f); e.target.value = ''; });
+    $('#otMin').onchange = () => { this.min = Math.max(0, +$('#otMin').value || 0); store.set('vp_ot_min', this.min); this.draw(); };
+    $('#otWho').onchange = () => { this.who = $('#otWho').value; this.draw(); };
+    $('#otMon').onchange = () => { this.mon = $('#otMon').value; store.set('vp_ot_mon', this.mon); this.load(); };
+    let M = []; try { M = (await API.getMeta('hip_months')) || []; } catch {}
+    this.months = M.sort().reverse();
+    if (!this.mon || !this.months.includes(this.mon)) this.mon = this.months[0] || null;
+    this.load(); },
+  monSel(){ const TH = CalPage.TH; $('#otMon').innerHTML = this.months.length ? this.months.map(m => `<option value="${m}" ${m === this.mon ? 'selected' : ''}>${TH[+m.slice(5) - 1]} ${+m.slice(0, 4) + 543}</option>`).join('') : '<option>ยังไม่มีข้อมูล</option>'; },
+  async imp(file){
+    try { await Maint.loadXlsx(); const wb = XLSX.read(await file.arrayBuffer(), {cellDates: true}), A = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true, defval: ''});
+      const h = A[0].map(x => String(x).trim()), cN = h.findIndex(x => /ชื่อ/.test(x)), cD = h.findIndex(x => /วันที่/.test(x)), cR = h.findIndex(x => /หมายเหตุ/.test(x));
+      const cT = h.map((x, i) => /^[1-9]$/.test(x) ? i : -1).filter(i => i >= 0);
+      if (cN < 0 || cD < 0 || !cT.length) return toast('ไม่ใช่ไฟล์ HIP Time (ต้องมีคอลัมน์ ชื่อ-นามสกุล / วันที่ / 1 2 3 4)', 5000);
+      const by = {}; let n = 0;
+      A.slice(1).forEach(r => { const d = this.iso(r[cD]), nm = this.norm(r[cN]); if (!d || !nm || /^\d+$/.test(nm)) return;
+        const p = cT.map(i => this.tm(r[i])).filter(x => x != null).sort((a, b) => a - b), note = String(r[cR] ?? '').trim();
+        if (!p.length && !note) return; (by[d.slice(0, 7)] ||= {})[d + '|' + nm] = {p, n: note}; n++; });
+      const ms = Object.keys(by); if (!ms.length) return toast('ไม่พบข้อมูลเวลาในไฟล์');
+      for (const m of ms) { let old = {}; try { old = (await API.getMeta('hip_' + m)) || {}; } catch {} await API.setMeta('hip_' + m, {...old, ...by[m]}); }
+      let M = []; try { M = (await API.getMeta('hip_months')) || []; } catch {} M = [...new Set(M.concat(ms))].sort(); await API.setMeta('hip_months', M);
+      this.months = M.slice().reverse(); this.mon = ms.sort().at(-1); store.set('vp_ot_mon', this.mon);
+      toast(`นำเข้าแล้ว ${fmtN(n)} แถว (${ms.length} เดือน)`); this.load();
+    } catch (e) { toast('นำเข้าไม่ได้: ' + e.message, 5000); } },
+  async load(){ this.monSel(); const box = $('#otBody');
+    if (!this.mon) { box.innerHTML = '<div class="empty">ยังไม่มีข้อมูลเวลาเข้า-ออก<br><small>กด 📥 นำเข้าไฟล์ HIP Time (Export Excel) ก่อน</small></div>'; return; }
+    box.innerHTML = '<div class="empty">กำลังโหลด…</div>';
+    try { const H = (await API.getMeta('hip_' + this.mon)) || {}, [y, m] = this.mon.split('-').map(Number), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const from = this.mon + '-01', to = this.mon + '-' + String(last).padStart(2, '0'), back = new Date(Date.parse(from) - 45 * 864e5).toISOString().slice(0, 10);
+      const L = await API.kpiLogs(back, to), logs = [...L.prod.map(x => ({...x, _t: 'p'})), ...L.qc.map(x => ({...x, _t: 'q'}))].sort((a, b) => String(a.logged_at).localeCompare(String(b.logged_at)));
+      const jobs = [...new Set(logs.map(x => x.job_ticket))]; let W = []; try { W = await API.woBrief(jobs); } catch {}
+      this.H = H; this.logs = logs; this.W = new Map(W.map(w => [w.job_ticket, w])); this.draw();
+    } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; } },
+  // งานที่คนนี้ทำในวันนั้น: สแกนในวันนั้น + งานที่เขาเริ่มไว้ก่อนหน้า (กำลังทำ/ทยอยส่ง) ที่ยังไม่มีใครส่งยอดสุดท้าย
+  jobsOf(nm, d){ const f = this.first(nm), mine = x => { const e = this.norm(x.employee_name); return e === nm || (f && e.split(' ')[0] === f); };
+    const day = this.logs.filter(x => Kpi.dayOf(x.logged_at) === d && mine(x)), out = new Map();
+    day.forEach(x => { const k = x.job_ticket, o = out.get(k) || {job: k, s: [], late: false}; o.s.push(x); if (this.tm(fmtT(x.logged_at).split(' ')[1]) >= this.END) o.late = true; out.set(k, o); });
+    const lastBy = new Map(), fin = new Set();
+    this.logs.forEach(x => { const dd = Kpi.dayOf(x.logged_at); if (dd >= d) { if (dd === d && /สุดท้าย|จบ JOB/.test(x.status || '')) fin.add(x.job_ticket); return; }
+      if (/สุดท้าย|จบ JOB/.test(x.status || '') || (x._t === 'p' && /เสร็จ/.test(x.status || ''))) { fin.add(x.job_ticket); lastBy.delete(x.job_ticket + '|' + x._t); }
+      if (mine(x)) lastBy.set(x.job_ticket + '|' + x._t, x); });
+    lastBy.forEach(x => { if (!out.has(x.job_ticket) && !fin.has(x.job_ticket) && /กำลัง|ทยอย/.test(x.status || '') && (Date.parse(d) - Date.parse(Kpi.dayOf(x.logged_at))) / 864e5 <= 30) out.set(x.job_ticket, {job: x.job_ticket, s: [x], cont: true}); });
+    return [...out.values()]; },
+  draw(){ const H = this.H || {}, t = todayISO(), rows = [], miss = [], ppl = new Set();
+    Object.entries(H).forEach(([k, v]) => { const [d, nm] = k.split('|'); ppl.add(nm); if (this.who && nm !== this.who) return;
+      const p = v.p || [], sun = new Date(d + 'T00:00:00Z').getUTCDay() === 0 || /อาทิตย์/.test(v.n || '');
+      if (!p.length) return; if (p.length === 1) { if (d < t) miss.push({d, nm, p}); return; }
+      const inn = p[0], out = p.at(-1);
+      if (sun) { let w = out - inn; if (inn < 12 * 60 && out > 13 * 60) w -= 60; if (w > 0) rows.push({d, nm, inn, out, ot: w, sun: true}); return; }
+      if (out - this.END >= this.min) rows.push({d, nm, inn, out, ot: out - this.END}); });
+    const sel = $('#otWho'), cur = this.who; sel.innerHTML = '<option value="">ทุกคน</option>' + [...ppl].sort((a, b) => a.localeCompare(b, 'th')).map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    rows.sort((a, b) => b.d.localeCompare(a.d) || b.ot - a.ot);
+    const S = new Map(); rows.forEach(r => { const s = S.get(r.nm) || {nm: r.nm, days: 0, min: 0, sun: 0, smin: 0}; if (r.sun) { s.sun++; s.smin += r.ot; } else { s.days++; s.min += r.ot; } S.set(r.nm, s); });
+    const SS = [...S.values()].sort((a, b) => (b.min + b.smin) - (a.min + a.smin)), tot = rows.reduce((a, r) => a + r.ot, 0);
+    $('#otInfo').textContent = `${rows.length} รายการ · รวม ${this.hm(tot)} ชม.`;
+    const chip = j => { const w = this.W.get(j.job) || {}, x = j.s.at(-1), st = [x._t === 'q' ? 'QC' : x.step, x.status].filter(Boolean).join(' ');
+      return `<span class="ot-j${j.cont ? ' cont' : ''}${j.late ? ' late' : ''}" title="${esc(`${w.customer_name || ''}\n${w.product_name || ''}${w.machine ? '\nเครื่อง ' + w.machine : ''}\nสแกน: ${j.s.map(s => fmtT(s.logged_at).split(' ')[1] + ' ' + (s.status || '')).join(', ')}${j.cont ? '\n(เริ่มไว้ก่อนหน้า ยังไม่จบ)' : ''}`)}" data-open="${esc(j.job)}"><b>${esc(j.job)}</b> ${esc(this.cu(w.customer_name))}${w.machine && x._t === 'p' ? ` · ${esc(w.machine)}` : ''} <small>${esc(st)}${j.cont ? ' · ต่อเนื่อง' : ''}</small></span>`; };
+    $('#otBody').innerHTML = (rows.length ? `
+      <div class="card tbl-wrap" style="margin-bottom:10px"><table class="trk sh-cmp"><thead><tr><th>ชื่อ</th><th class="num">วันทำโอที</th><th class="num">ชม.โอที (จ.–ส.)</th><th class="num">ทำวันอาทิตย์</th><th class="num">ชม.วันอาทิตย์</th><th class="num">รวม ชม.</th></tr></thead><tbody>
+        ${SS.map(s => `<tr><td><b>${esc(s.nm)}</b></td><td class="num">${s.days || ''}</td><td class="num">${s.min ? this.hm(s.min) : ''}</td><td class="num">${s.sun || ''}</td><td class="num">${s.smin ? this.hm(s.smin) : ''}</td><td class="num"><b>${this.hm(s.min + s.smin)}</b></td></tr>`).join('')}
+        <tr style="background:#f1f5f9"><td><b>รวม</b></td><td class="num">${SS.reduce((a, s) => a + s.days, 0)}</td><td class="num">${this.hm(SS.reduce((a, s) => a + s.min, 0))}</td><td class="num">${SS.reduce((a, s) => a + s.sun, 0) || ''}</td><td class="num">${this.hm(SS.reduce((a, s) => a + s.smin, 0))}</td><td class="num"><b>${this.hm(tot)}</b></td></tr></tbody></table></div>
+      <div class="card tbl-wrap"><table class="trk sh-cmp ot-t"><thead><tr><th>วันที่</th><th>ชื่อ</th><th>เข้า</th><th>เลิก</th><th class="num">โอที (ชม.)</th><th>งานที่ทำ</th></tr></thead><tbody>
+        ${rows.map((r, i) => { const J = this.jobsOf(r.nm, r.d), nd = !i || rows[i - 1].d !== r.d, dw = new Date(r.d + 'T00:00:00Z').getUTCDay();
+          return `<tr class="${nd ? 'ot-nd' : ''}"><td style="white-space:nowrap">${nd ? `<b class="cal-dt dw${(dw + 6) % 7}" style="font-size:12px;padding:0 6px">${['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][dw]}</b> ${fmtD(r.d)}` : ''}</td><td><b>${esc(r.nm)}</b>${r.sun ? ' <small class="ot-sun">วันอาทิตย์</small>' : ''}</td><td>${this.hm(r.inn)}</td><td><b>${this.hm(r.out)}</b></td><td class="num"><b>${this.hm(r.ot)}</b></td>
+            <td>${J.length ? J.map(chip).join('') : '<span class="hint">ไม่มีสแกนงานใน MES</span>'}</td></tr>`; }).join('')}</tbody></table></div>`
+      : '<div class="empty">ไม่มีคนทำโอทีในเดือนนี้' + (this.who ? ' (คนที่เลือก)' : '') + '</div>')
+      + (miss.length ? `<div class="hint" style="margin-top:8px;color:#b45309">⚠ ไม่มีเวลาออก (สแกนนิ้วครั้งเดียว) — ${miss.sort((a, b) => a.d.localeCompare(b.d)).map(m => `${esc(m.nm)} ${fmtD(m.d)} (เข้า ${this.hm(m.p[0])})`).join(' · ')}</div>` : '');
+    $('#otBody').querySelectorAll('[data-open]').forEach(a => a.onclick = () => { store.set('vp_open_job', a.dataset.open); Office.go('wo'); }); },
+  cu(s){ return String(s || '').replace(/^(บริษัท|บจก\.?|หจก\.?)\s*/, '').replace(/\s*(จำกัด.*|\(.*\))$/, '').trim().slice(0, 24); }
 };
 
 /* ================== ส่งลิงก์สแกนให้ช่าง (กรณีใบสั่งผลิตไปอยู่แผนกอื่น ไม่มี QR ให้สแกน) ================== */
