@@ -6011,7 +6011,7 @@ const OtRpt = {
           ${Office.ro ? '' : '<label class="btn" style="cursor:pointer">📥 นำเข้าไฟล์ HIP Time<input type="file" id="otF" accept=".xlsx,.xls" hidden></label>'}
           <select id="otMon" class="field" style="width:auto"></select>
           <span style="white-space:nowrap">วันที่ <input id="otA" class="field thd" style="width:118px" placeholder="วว/ดด/ปปปป"> – <input id="otB" class="field thd" style="width:118px" placeholder="วว/ดด/ปปปป"></span>
-          <div class="seg" id="otWk"><button data-w="0" title="เสาร์ – ศุกร์">สัปดาห์นี้</button><button data-w="-1" title="เสาร์ – ศุกร์">สัปดาห์ก่อน</button></div>
+          <div class="seg" id="otWk"><button data-w="0" title="อาทิตย์ – เสาร์">สัปดาห์นี้</button><button data-w="-1" title="อาทิตย์ – เสาร์">สัปดาห์ก่อน</button></div>
           <select id="otWho" class="field" style="width:auto"><option value="">ทุกคน</option></select>
           <span>นับโอทีเมื่อออกหลัง 17:00 เกิน <input id="otMin" class="field" style="width:60px;text-align:right" inputmode="numeric" value="${this.min}"> นาที</span>
           <div class="sp"></div><span class="hint" id="otInfo"></span></div>
@@ -6023,7 +6023,7 @@ const OtRpt = {
     $('#otMon').onchange = () => { const v = $('#otMon').value; if (!v) return; this.setMon(v); this.load(); };
     const rng = () => { const a = thToIso($('#otA').value.trim()), b = thToIso($('#otB').value.trim()); if (!a || !b) return toast('ใส่วันที่ให้ครบ วว/ดด/ปปปป'); this.from = a <= b ? a : b; this.to = a <= b ? b : a; this.mon = null; this.load(); };
     $('#otA').onchange = rng; $('#otB').onchange = rng;
-    document.querySelectorAll('#otWk [data-w]').forEach(b => b.onclick = () => { const t = todayISO(), dw = new Date(t + 'T00:00:00Z').getUTCDay(), sat = Date.parse(t) - ((dw + 1) % 7) * 864e5 + (+b.dataset.w) * 7 * 864e5;
+    document.querySelectorAll('#otWk [data-w]').forEach(b => b.onclick = () => { const t = todayISO(), dw = new Date(t + 'T00:00:00Z').getUTCDay(), sat = Date.parse(t) - dw * 864e5 + (+b.dataset.w) * 7 * 864e5;   // สัปดาห์ อาทิตย์ → เสาร์ (เหมือนปฏิทิน)
       this.from = new Date(sat).toISOString().slice(0, 10); this.to = new Date(sat + 6 * 864e5).toISOString().slice(0, 10); this.mon = null; this.load(); });
     let M = []; try { M = (await API.getMeta('hip_months')) || []; } catch {}
     this.months = M.sort().reverse();
