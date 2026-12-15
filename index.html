@@ -6010,6 +6010,8 @@ const OtRpt = {
         <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:8px">
           ${Office.ro ? '' : '<label class="btn" style="cursor:pointer">📥 นำเข้าไฟล์ HIP Time<input type="file" id="otF" accept=".xlsx,.xls" hidden></label>'}
           <select id="otMon" class="field" style="width:auto"></select>
+          <span style="white-space:nowrap">วันที่ <input id="otA" class="field thd" style="width:118px" placeholder="วว/ดด/ปปปป"> – <input id="otB" class="field thd" style="width:118px" placeholder="วว/ดด/ปปปป"></span>
+          <div class="seg" id="otWk"><button data-w="0" title="เสาร์ – ศุกร์">สัปดาห์นี้</button><button data-w="-1" title="เสาร์ – ศุกร์">สัปดาห์ก่อน</button></div>
           <select id="otWho" class="field" style="width:auto"><option value="">ทุกคน</option></select>
           <span>นับโอทีเมื่อออกหลัง 17:00 เกิน <input id="otMin" class="field" style="width:60px;text-align:right" inputmode="numeric" value="${this.min}"> นาที</span>
           <div class="sp"></div><span class="hint" id="otInfo"></span></div>
@@ -6018,12 +6020,18 @@ const OtRpt = {
     $('#otF') && ($('#otF').onchange = e => { const f = e.target.files[0]; if (f) this.imp(f); e.target.value = ''; });
     $('#otMin').onchange = () => { this.min = Math.max(0, +$('#otMin').value || 0); store.set('vp_ot_min', this.min); this.draw(); };
     $('#otWho').onchange = () => { this.who = $('#otWho').value; this.draw(); };
-    $('#otMon').onchange = () => { this.mon = $('#otMon').value; store.set('vp_ot_mon', this.mon); this.load(); };
+    $('#otMon').onchange = () => { const v = $('#otMon').value; if (!v) return; this.setMon(v); this.load(); };
+    const rng = () => { const a = thToIso($('#otA').value.trim()), b = thToIso($('#otB').value.trim()); if (!a || !b) return toast('ใส่วันที่ให้ครบ วว/ดด/ปปปป'); this.from = a <= b ? a : b; this.to = a <= b ? b : a; this.mon = null; this.load(); };
+    $('#otA').onchange = rng; $('#otB').onchange = rng;
+    document.querySelectorAll('#otWk [data-w]').forEach(b => b.onclick = () => { const t = todayISO(), dw = new Date(t + 'T00:00:00Z').getUTCDay(), sat = Date.parse(t) - ((dw + 1) % 7) * 864e5 + (+b.dataset.w) * 7 * 864e5;
+      this.from = new Date(sat).toISOString().slice(0, 10); this.to = new Date(sat + 6 * 864e5).toISOString().slice(0, 10); this.mon = null; this.load(); });
     let M = []; try { M = (await API.getMeta('hip_months')) || []; } catch {}
     this.months = M.sort().reverse();
-    if (!this.mon || !this.months.includes(this.mon)) this.mon = this.months[0] || null;
+    if (!this.from || !this.to) { if (!this.mon || !this.months.includes(this.mon)) this.mon = this.months[0] || null; if (this.mon) this.setMon(this.mon); }
     this.load(); },
-  monSel(){ const TH = CalPage.TH; $('#otMon').innerHTML = this.months.length ? this.months.map(m => `<option value="${m}" ${m === this.mon ? 'selected' : ''}>${TH[+m.slice(5) - 1]} ${+m.slice(0, 4) + 543}</option>`).join('') : '<option>ยังไม่มีข้อมูล</option>'; },
+  setMon(m){ this.mon = m; store.set('vp_ot_mon', m); const [y, mo] = m.split('-').map(Number); this.from = m + '-01'; this.to = m + '-' + String(new Date(Date.UTC(y, mo, 0)).getUTCDate()).padStart(2, '0'); },
+  monSel(){ const TH = CalPage.TH; $('#otMon').innerHTML = this.months.length ? `<option value="" ${this.mon ? '' : 'selected'}>— เลือกเดือน —</option>` + this.months.map(m => `<option value="${m}" ${m === this.mon ? 'selected' : ''}>${TH[+m.slice(5) - 1]} ${+m.slice(0, 4) + 543}</option>`).join('') : '<option>ยังไม่มีข้อมูล</option>';
+    if (this.from) { $('#otA').value = isoToTh(this.from); $('#otB').value = isoToTh(this.to); } },
   async imp(file){
     try { await Maint.loadXlsx(); const wb = XLSX.read(await file.arrayBuffer(), {cellDates: true}), A = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true, defval: ''});
       const h = A[0].map(x => String(x).trim()), cN = h.findIndex(x => /ชื่อ/.test(x)), cD = h.findIndex(x => /วันที่/.test(x)), cR = h.findIndex(x => /หมายเหตุ/.test(x));
@@ -6038,14 +6046,16 @@ const OtRpt = {
       for (const m of ms) { let old = {}; try { old = (await API.getMeta('hip_' + m)) || {}; } catch {} const days = new Set(Object.keys(by[m]).map(k => k.split('|')[0]));
         Object.keys(old).forEach(k => { if (days.has(k.split('|')[0])) delete old[k]; }); await API.setMeta('hip_' + m, {...old, ...by[m]}); }
       let M = []; try { M = (await API.getMeta('hip_months')) || []; } catch {} M = [...new Set(M.concat(ms))].sort(); await API.setMeta('hip_months', M);
-      this.months = M.slice().reverse(); this.mon = ms.sort().at(-1); store.set('vp_ot_mon', this.mon);
+      this.months = M.slice().reverse(); this.setMon(ms.sort().at(-1));
       toast(`นำเข้าแล้ว ${fmtN(n)} แถว (${ms.length} เดือน)`); this.load();
     } catch (e) { toast('นำเข้าไม่ได้: ' + e.message, 5000); } },
   async load(){ this.monSel(); const box = $('#otBody');
-    if (!this.mon) { box.innerHTML = '<div class="empty">ยังไม่มีข้อมูลเวลาเข้า-ออก<br><small>กด 📥 นำเข้าไฟล์ HIP Time (Export Excel) ก่อน</small></div>'; return; }
+    if (!this.months.length || !this.from) { box.innerHTML = '<div class="empty">ยังไม่มีข้อมูลเวลาเข้า-ออก<br><small>กด 📥 นำเข้าไฟล์ HIP Time (Export Excel) ก่อน</small></div>'; return; }
     box.innerHTML = '<div class="empty">กำลังโหลด…</div>';
-    try { const H = (await API.getMeta('hip_' + this.mon)) || {}, [y, m] = this.mon.split('-').map(Number), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-      const from = this.mon + '-01', to = this.mon + '-' + String(last).padStart(2, '0'), back = new Date(Date.parse(from) - 45 * 864e5).toISOString().slice(0, 10);
+    try { const from = this.from, to = this.to, H = {}, ms = [];
+      for (let d = new Date(from.slice(0, 7) + '-01T00:00:00Z'); d.toISOString().slice(0, 7) <= to.slice(0, 7); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) ms.push(d.toISOString().slice(0, 7));
+      for (const m of ms.filter(m => this.months.includes(m))) Object.entries((await API.getMeta('hip_' + m)) || {}).forEach(([k, v]) => { const d = k.split('|')[0]; if (d >= from && d <= to) H[k] = v; });
+      const back = new Date(Date.parse(from) - 45 * 864e5).toISOString().slice(0, 10);
       const L = await API.kpiLogs(back, to), logs = [...L.prod.map(x => ({...x, _t: 'p'})), ...L.qc.map(x => ({...x, _t: 'q'}))].sort((a, b) => String(a.logged_at).localeCompare(String(b.logged_at)));
       const jobs = [...new Set(logs.map(x => x.job_ticket))]; let W = []; try { W = await API.woBrief(jobs); } catch {}
       await this.aliasLoad(); let E = []; try { E = await API.employees(); } catch {}
@@ -6084,7 +6094,7 @@ const OtRpt = {
         ${rows.map((r, i) => { const J = this.jobsOf(r.nm, r.d), nd = !i || rows[i - 1].d !== r.d, dw = new Date(r.d + 'T00:00:00Z').getUTCDay();
           return `<tr class="${nd ? 'ot-nd' : ''}"><td style="white-space:nowrap">${nd ? `<b class="cal-dt dw${(dw + 6) % 7}" style="font-size:12px;padding:0 6px">${['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][dw]}</b> ${fmtD(r.d)}` : ''}</td><td><b>${esc(r.nm)}</b>${r.sun ? ' <small class="ot-sun">วันอาทิตย์</small>' : ''}</td><td>${this.hm(r.inn)}</td><td><b>${this.hm(r.out)}</b></td><td class="num"><b>${this.hm(r.ot)}</b></td>
             <td>${J.length ? J.map(chip).join('') : '<span class="hint">ไม่มีสแกนงานใน MES</span>'}</td></tr>`; }).join('')}</tbody></table></div>`
-      : '<div class="empty">ไม่มีคนทำโอทีในเดือนนี้' + (this.who ? ' (คนที่เลือก)' : '') + '</div>')
+      : '<div class="empty">ไม่มีคนทำโอทีในช่วงวันที่นี้' + (this.who ? ' (คนที่เลือก)' : '') + '</div>')
       + (miss.length ? `<div class="hint" style="margin-top:8px;color:#b45309">⚠ ไม่มีเวลาออก (สแกนนิ้วครั้งเดียว) — ${miss.sort((a, b) => a.d.localeCompare(b.d)).map(m => `${esc(m.nm)} ${fmtD(m.d)} (เข้า ${this.hm(m.p[0])})`).join(' · ')}</div>` : '');
     $('#otBody').querySelectorAll('[data-open]').forEach(a => a.onclick = () => { store.set('vp_open_job', a.dataset.open); Office.go('wo'); });
     $('#otBody').querySelectorAll('[data-al]').forEach(b => b.onclick = () => this.aliasDlg(b.dataset.al)); },
