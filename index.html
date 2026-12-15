@@ -5808,12 +5808,11 @@ const JobSum = {
   amt(d, P){ return d.amount != null && d.amount !== '' ? +d.amount : P ? Math.round(P.price * ShipPage.eq(d) * 100) / 100 : null; },
   // ----- เตรียมข้อมูล 1 JOB -----
   // เวลาสแกนนิ้ว HIP Time (ถ้านำเข้าไว้ในรายงานโอที) — ใช้หาเวลาเลิก OT จริงของคนทำแต่ละขั้นตอน
-  async hipLoad(){ if (this.HIP && Date.now() - this.HIP._at < 300000) return; const M = new Map(); M._at = Date.now();
+  async hipLoad(){ if (this.HIP && Date.now() - this.HIP._at < 300000) return; const M = new Map(); M._at = Date.now(); await OtRpt.aliasLoad();
     try { const ms = (await API.getMeta('hip_months')) || []; for (const m of ms) { const H = (await API.getMeta('hip_' + m)) || {}; Object.entries(H).forEach(([k, v]) => { const [d, nm] = k.split('|'); if ((v.p || []).length >= 2) (M.get(d) || M.set(d, []).get(d)).push({nm, f: OtRpt.first(nm), p: v.p}); }); } } catch {}
     this.HIP = M; },
   hipExt(X, a, b, emp){ const H = this.HIP; if (!H || !H.size || !emp.length) return 0; const loc = x => new Date(x).getTime() + 7 * 3600e3, A = loc(a), B = loc(b); let n = 0;
-    const E = emp.map(e => ({n: OtRpt.norm(e), f: OtRpt.first(e)}));
-    for (let k = Math.floor(A / 864e5); k <= Math.floor(B / 864e5); k++) { const d = new Date(k * 864e5).toISOString().slice(0, 10), R = (H.get(d) || []).filter(h => E.some(e => e.n === h.nm || (e.f && e.f === h.f)));
+    for (let k = Math.floor(A / 864e5); k <= Math.floor(B / 864e5); k++) { const d = new Date(k * 864e5).toISOString().slice(0, 10), R = (H.get(d) || []).filter(h => emp.some(e => OtRpt.same(h.nm, e)));
       if (!R.length) continue; const day = k * 864e5, sun = new Date(day).getUTCDay() === 0, inn = Math.min(...R.map(h => h.p[0])), out = Math.max(...R.map(h => h.p.at(-1)));
       if (sun) { X[k] = [Math.min(X[k]?.[0] ?? Infinity, day + inn * 6e4), Math.max(X[k]?.[1] ?? 0, day + out * 6e4)]; if (Math.min(B, day + out * 6e4) > Math.max(A, day + inn * 6e4)) n++; }
       else if (out >= OtRpt.END + OtRpt.min) { X[k] = [X[k] ? X[k][0] : day + out * 6e4, Math.max(X[k]?.[1] ?? 0, day + out * 6e4)]; if (Math.min(B, day + out * 6e4) > Math.max(A, day + OtRpt.END * 6e4)) n++; } }
@@ -5992,6 +5991,13 @@ const OtRpt = {
   mon: store.get('vp_ot_mon', null), who: '',
   norm(s){ return String(s || '').replace(/^\s*(นางสาว|นาง|นาย|น\.ส\.)\s*/, '').replace(/\s+(นางสาว|นาง|นาย|น\.ส\.)\s*$/, '').replace(/\s+/g, ' ').trim(); },
   first(s){ return this.norm(s).split(' ')[0]; },
+  loose(s){ return String(s || '').replace(/[่-๋์ํ็ณ]/g, ''); },          // ตัดวรรณยุกต์/การันต์ + ณ ที่มักเขียนต่างกัน (เอกลักษ์ ↔ เอกลักษณ์)
+  alias: {},
+  // ชื่อใน HIP ตรงกับชื่อคนสแกนใน MES ไหม: ตามที่จับคู่เอง > ชื่อเต็ม > ชื่อต้น > นามสกุล > ชื่อต้นแบบหลวม ๆ
+  same(hip, mes){ const h = this.norm(hip), m = this.norm(mes); if (!h || !m) return false; const A = this.alias[h]; if (A && A.length) return A.some(a => this.norm(a) === m);
+    if (h === m) return true; const hf = h.split(' ')[0], mf = m.split(' ')[0];       // ไม่เทียบนามสกุล (หลายคนนามสกุลเดียวกัน)
+    return hf === mf || (hf.length > 2 && this.loose(hf) === this.loose(mf)); },
+  async aliasLoad(){ try { this.alias = (await API.getMeta('hip_alias')) || {}; } catch { this.alias = {}; } },
   tm(v){ if (v === null || v === undefined || v === '') return null; if (typeof v === 'number') { const m = Math.round((v % 1) * 1440); return m; }
     const m = String(v).trim().match(/^(\d{1,2})[:.](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; },
   hm(m){ return m == null ? '' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
@@ -6028,7 +6034,9 @@ const OtRpt = {
         const p = cT.map(i => this.tm(r[i])).filter(x => x != null).sort((a, b) => a - b), note = String(r[cR] ?? '').trim();
         if (!p.length && !note) return; (by[d.slice(0, 7)] ||= {})[d + '|' + nm] = {p, n: note}; n++; });
       const ms = Object.keys(by); if (!ms.length) return toast('ไม่พบข้อมูลเวลาในไฟล์');
-      for (const m of ms) { let old = {}; try { old = (await API.getMeta('hip_' + m)) || {}; } catch {} await API.setMeta('hip_' + m, {...old, ...by[m]}); }
+      // วันที่อยู่ในไฟล์ใหม่ → ลบข้อมูลเก่าของวันนั้นทั้งหมดก่อน (กันชื่อเก่าที่แก้ในเครื่องสแกนค้าง) แล้วใส่ใหม่
+      for (const m of ms) { let old = {}; try { old = (await API.getMeta('hip_' + m)) || {}; } catch {} const days = new Set(Object.keys(by[m]).map(k => k.split('|')[0]));
+        Object.keys(old).forEach(k => { if (days.has(k.split('|')[0])) delete old[k]; }); await API.setMeta('hip_' + m, {...old, ...by[m]}); }
       let M = []; try { M = (await API.getMeta('hip_months')) || []; } catch {} M = [...new Set(M.concat(ms))].sort(); await API.setMeta('hip_months', M);
       this.months = M.slice().reverse(); this.mon = ms.sort().at(-1); store.set('vp_ot_mon', this.mon);
       toast(`นำเข้าแล้ว ${fmtN(n)} แถว (${ms.length} เดือน)`); this.load();
@@ -6040,10 +6048,12 @@ const OtRpt = {
       const from = this.mon + '-01', to = this.mon + '-' + String(last).padStart(2, '0'), back = new Date(Date.parse(from) - 45 * 864e5).toISOString().slice(0, 10);
       const L = await API.kpiLogs(back, to), logs = [...L.prod.map(x => ({...x, _t: 'p'})), ...L.qc.map(x => ({...x, _t: 'q'}))].sort((a, b) => String(a.logged_at).localeCompare(String(b.logged_at)));
       const jobs = [...new Set(logs.map(x => x.job_ticket))]; let W = []; try { W = await API.woBrief(jobs); } catch {}
+      await this.aliasLoad(); let E = []; try { E = await API.employees(); } catch {}
+      this.mes = [...new Set(E.filter(e => e.active !== false).map(e => this.norm(e.name)).concat(logs.map(x => this.norm(x.employee_name))).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
       this.H = H; this.logs = logs; this.W = new Map(W.map(w => [w.job_ticket, w])); this.draw();
     } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; } },
   // งานที่คนนี้ทำในวันนั้น: สแกนในวันนั้น + งานที่เขาเริ่มไว้ก่อนหน้า (กำลังทำ/ทยอยส่ง) ที่ยังไม่มีใครส่งยอดสุดท้าย
-  jobsOf(nm, d){ const f = this.first(nm), mine = x => { const e = this.norm(x.employee_name); return e === nm || (f && e.split(' ')[0] === f); };
+  jobsOf(nm, d){ const mine = x => this.same(nm, x.employee_name);
     const day = this.logs.filter(x => Kpi.dayOf(x.logged_at) === d && mine(x)), out = new Map();
     day.forEach(x => { const k = x.job_ticket, o = out.get(k) || {job: k, s: [], late: false}; o.s.push(x); if (this.tm(fmtT(x.logged_at).split(' ')[1]) >= this.END) o.late = true; out.set(k, o); });
     const lastBy = new Map(), fin = new Set();
@@ -6067,16 +6077,25 @@ const OtRpt = {
     const chip = j => { const w = this.W.get(j.job) || {}, x = j.s.at(-1), st = [x._t === 'q' ? 'QC' : x.step, x.status].filter(Boolean).join(' ');
       return `<span class="ot-j${j.cont ? ' cont' : ''}${j.late ? ' late' : ''}" title="${esc(`${w.customer_name || ''}\n${w.product_name || ''}${w.machine ? '\nเครื่อง ' + w.machine : ''}\nสแกน: ${j.s.map(s => fmtT(s.logged_at).split(' ')[1] + ' ' + (s.status || '')).join(', ')}${j.cont ? '\n(เริ่มไว้ก่อนหน้า ยังไม่จบ)' : ''}`)}" data-open="${esc(j.job)}"><b>${esc(j.job)}</b> ${esc(this.cu(w.customer_name))}${w.machine && x._t === 'p' ? ` · ${esc(w.machine)}` : ''} <small>${esc(st)}${j.cont ? ' · ต่อเนื่อง' : ''}</small></span>`; };
     $('#otBody').innerHTML = (rows.length ? `
-      <div class="card tbl-wrap" style="margin-bottom:10px"><table class="trk sh-cmp"><thead><tr><th>ชื่อ</th><th class="num">วันทำโอที</th><th class="num">ชม.โอที (จ.–ส.)</th><th class="num">ทำวันอาทิตย์</th><th class="num">ชม.วันอาทิตย์</th><th class="num">รวม ชม.</th></tr></thead><tbody>
-        ${SS.map(s => `<tr><td><b>${esc(s.nm)}</b></td><td class="num">${s.days || ''}</td><td class="num">${s.min ? this.hm(s.min) : ''}</td><td class="num">${s.sun || ''}</td><td class="num">${s.smin ? this.hm(s.smin) : ''}</td><td class="num"><b>${this.hm(s.min + s.smin)}</b></td></tr>`).join('')}
-        <tr style="background:#f1f5f9"><td><b>รวม</b></td><td class="num">${SS.reduce((a, s) => a + s.days, 0)}</td><td class="num">${this.hm(SS.reduce((a, s) => a + s.min, 0))}</td><td class="num">${SS.reduce((a, s) => a + s.sun, 0) || ''}</td><td class="num">${this.hm(SS.reduce((a, s) => a + s.smin, 0))}</td><td class="num"><b>${this.hm(tot)}</b></td></tr></tbody></table></div>
+      <div class="card tbl-wrap" style="margin-bottom:10px"><table class="trk sh-cmp"><thead><tr><th>ชื่อ (สแกนนิ้ว)</th><th>ชื่อใน MES</th><th class="num">วันทำโอที</th><th class="num">ชม.โอที (จ.–ส.)</th><th class="num">ทำวันอาทิตย์</th><th class="num">ชม.วันอาทิตย์</th><th class="num">รวม ชม.</th></tr></thead><tbody>
+        ${SS.map(s => { const mm = (this.mes || []).filter(m => this.same(s.nm, m)); return `<tr><td><b>${esc(s.nm)}</b></td><td>${mm.length ? esc(mm.join(', ')) : '<span style="color:#b45309">⚠ ไม่พบในสแกนงาน</span>'}${Office.ro ? '' : ` <button class="btn ghost sm" data-al="${esc(s.nm)}" title="จับคู่ชื่อเอง">✏️</button>`}</td><td class="num">${s.days || ''}</td><td class="num">${s.min ? this.hm(s.min) : ''}</td><td class="num">${s.sun || ''}</td><td class="num">${s.smin ? this.hm(s.smin) : ''}</td><td class="num"><b>${this.hm(s.min + s.smin)}</b></td></tr>`; }).join('')}
+        <tr style="background:#f1f5f9"><td><b>รวม</b></td><td></td><td class="num">${SS.reduce((a, s) => a + s.days, 0)}</td><td class="num">${this.hm(SS.reduce((a, s) => a + s.min, 0))}</td><td class="num">${SS.reduce((a, s) => a + s.sun, 0) || ''}</td><td class="num">${this.hm(SS.reduce((a, s) => a + s.smin, 0))}</td><td class="num"><b>${this.hm(tot)}</b></td></tr></tbody></table></div>
       <div class="card tbl-wrap"><table class="trk sh-cmp ot-t"><thead><tr><th>วันที่</th><th>ชื่อ</th><th>เข้า</th><th>เลิก</th><th class="num">โอที (ชม.)</th><th>งานที่ทำ</th></tr></thead><tbody>
         ${rows.map((r, i) => { const J = this.jobsOf(r.nm, r.d), nd = !i || rows[i - 1].d !== r.d, dw = new Date(r.d + 'T00:00:00Z').getUTCDay();
           return `<tr class="${nd ? 'ot-nd' : ''}"><td style="white-space:nowrap">${nd ? `<b class="cal-dt dw${(dw + 6) % 7}" style="font-size:12px;padding:0 6px">${['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][dw]}</b> ${fmtD(r.d)}` : ''}</td><td><b>${esc(r.nm)}</b>${r.sun ? ' <small class="ot-sun">วันอาทิตย์</small>' : ''}</td><td>${this.hm(r.inn)}</td><td><b>${this.hm(r.out)}</b></td><td class="num"><b>${this.hm(r.ot)}</b></td>
             <td>${J.length ? J.map(chip).join('') : '<span class="hint">ไม่มีสแกนงานใน MES</span>'}</td></tr>`; }).join('')}</tbody></table></div>`
       : '<div class="empty">ไม่มีคนทำโอทีในเดือนนี้' + (this.who ? ' (คนที่เลือก)' : '') + '</div>')
       + (miss.length ? `<div class="hint" style="margin-top:8px;color:#b45309">⚠ ไม่มีเวลาออก (สแกนนิ้วครั้งเดียว) — ${miss.sort((a, b) => a.d.localeCompare(b.d)).map(m => `${esc(m.nm)} ${fmtD(m.d)} (เข้า ${this.hm(m.p[0])})`).join(' · ')}</div>` : '');
-    $('#otBody').querySelectorAll('[data-open]').forEach(a => a.onclick = () => { store.set('vp_open_job', a.dataset.open); Office.go('wo'); }); },
+    $('#otBody').querySelectorAll('[data-open]').forEach(a => a.onclick = () => { store.set('vp_open_job', a.dataset.open); Office.go('wo'); });
+    $('#otBody').querySelectorAll('[data-al]').forEach(b => b.onclick = () => this.aliasDlg(b.dataset.al)); },
+  aliasDlg(nm){ const d = $('#dlg'), cur = new Set((this.mes || []).filter(m => this.same(nm, m)));
+    $('#dlgBody').innerHTML = `<h3>จับคู่ชื่อ: ${esc(nm)}</h3><div class="hint" style="margin-bottom:6px">ติ๊กชื่อที่คนนี้ใช้สแกนงานใน MES (ติ๊กได้หลายชื่อ) — ระบบจะใช้ทั้งในรายงานโอทีและสรุปงาน</div>
+      <div style="max-height:50vh;overflow:auto;columns:2;font-size:14px">${(this.mes || []).map(m => `<label style="display:block"><input type="checkbox" value="${esc(m)}" ${cur.has(m) ? 'checked' : ''}> ${esc(m)}</label>`).join('')}</div>
+      <div class="acts"><button class="btn ghost" id="al_auto" style="margin-right:auto">ให้ระบบจับคู่เอง</button><button class="btn ghost" id="al_x">ยกเลิก</button><button class="btn" id="al_ok">💾 บันทึก</button></div>`;
+    const save = async v => { const A = {...this.alias}; if (v) A[nm] = v; else delete A[nm]; try { await API.setMeta('hip_alias', A); this.alias = A; JobSum.HIP = null; toast('บันทึกแล้ว'); d.close(); this.draw(); } catch (e) { toast(e.message); } };
+    $('#al_x').onclick = () => d.close(); $('#al_auto').onclick = () => save(null);
+    $('#al_ok').onclick = () => save([...$('#dlgBody').querySelectorAll('input:checked')].map(x => x.value));
+    if (!d.open) d.showModal(); },
   cu(s){ return String(s || '').replace(/^(บริษัท|บจก\.?|หจก\.?)\s*/, '').replace(/\s*(จำกัด.*|\(.*\))$/, '').trim().slice(0, 24); }
 };
 
