@@ -3660,27 +3660,40 @@ const Maint = {
     if (typeof v === 'boolean') return v ? '✓' : '';
     return v;
   },
+  // สร้างไฟล์ Excel ใน Web Worker (ข้อมูลเยอะ ถ้าทำบนหน้าเว็บเบราว์เซอร์จะขึ้น "Page Unresponsive")
+  xlsxInWorker(sheets){ return new Promise((ok, bad) => {
+    const src = `importScripts(${JSON.stringify(new URL(this.XLSX_URL, location.href).href)});
+      onmessage = e => { try { const wb = XLSX.utils.book_new();
+        e.data.forEach(s => { const ws = XLSX.utils.aoa_to_sheet(s.aoa); ws['!cols'] = s.cols;
+          if (s.nc) ws['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: Math.max(1, s.nr), c: s.nc - 1}})}; XLSX.utils.book_append_sheet(wb, ws, s.name); });
+        const out = XLSX.write(wb, {type: 'array', bookType: 'xlsx', compression: true}); postMessage(out, [out.buffer || out]); } catch (er) { postMessage({err: String(er && er.message || er)}); } };`;
+    let w; try { w = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'}))); } catch (e) { return bad(e); }
+    w.onmessage = e => { w.terminate(); e.data && e.data.err ? bad(new Error(e.data.err)) : ok(e.data); };
+    w.onerror = e => { w.terminate(); bad(new Error(e.message || 'สร้างไฟล์ไม่ได้')); };
+    w.postMessage(sheets); }); },
   async backup(){
     const btn = $('#mtBk'), prog = $('#mtProg'); btn.disabled = true;
     try {
       prog.textContent = 'กำลังเตรียม…'; await this.loadXlsx();
       const data = await API.backupData(n => prog.textContent = 'กำลังดึง ' + n + ' …');
       prog.textContent = 'กำลังสร้างไฟล์ Excel …'; await new Promise(r => setTimeout(r, 50));
-      const wb = XLSX.utils.book_new(); let total = 0; const miss = [];
+      const sheets = []; let total = 0; const miss = [];
       for (const [name] of BACKUP_TABLES) {
         const rows = data[name]; if (rows === null) { miss.push(name); continue; }
         const keys = [...new Set(rows.flatMap(r => Object.keys(r)))];
         if (name === 'WORKORDER') keys.sort((a, b) => { const o = WOTable.COLS(), ia = o.indexOf(a), ib = o.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
         const head = keys.map(k => (['WORKORDER', 'ติดตามงาน'].includes(name) && WO_LABELS[k]) || BK_HEAD[k] || WO_LABELS[k] || k);
         const aoa = [head, ...rows.map(r => keys.map(k => this.cell(r[k])))];
-        const ws = XLSX.utils.aoa_to_sheet(aoa.length > 1 ? aoa : [head.length ? head : ['(ไม่มีข้อมูล)']]);
-        ws['!cols'] = keys.map(k => ({wch: Math.min(40, Math.max(8, String(WO_LABELS[k] || k).length + 2))}));
-        if (keys.length) ws['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: Math.max(1, rows.length), c: keys.length - 1}})};
-        XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31)); total += rows.length;
+        sheets.push({name: name.slice(0, 31), aoa: aoa.length > 1 ? aoa : [head.length ? head : ['(ไม่มีข้อมูล)']], cols: keys.map(k => ({wch: Math.min(40, Math.max(8, String(WO_LABELS[k] || k).length + 2))})), nr: rows.length, nc: keys.length});
+        total += rows.length;
       }
       const now = new Date(Date.now() + 7*3600e3), stamp = `${pad2(now.getUTCDate())}-${pad2(now.getUTCMonth()+1)}-${now.getUTCFullYear()+543}_${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}`;
-      prog.textContent = 'กำลังบันทึกไฟล์ …'; await new Promise(r => setTimeout(r, 50));
-      XLSX.writeFile(wb, `VPACK_Backup_${stamp}.xlsx`, {compression: true});
+      prog.textContent = `กำลังบันทึกไฟล์ ${fmtN(total)} แถว … (อาจใช้เวลา 1–2 นาที ไม่ต้องกดซ้ำ)`;
+      let buf; try { buf = await this.xlsxInWorker(sheets); }       // ทำในเบื้องหลัง หน้าเว็บไม่ค้าง
+      catch (we) { console.warn('worker', we); await new Promise(r => setTimeout(r, 50)); const wb = XLSX.utils.book_new();   // สำรอง: ทำบนหน้าเว็บแบบเดิม
+        sheets.forEach(x => { const ws = XLSX.utils.aoa_to_sheet(x.aoa); ws['!cols'] = x.cols; XLSX.utils.book_append_sheet(wb, ws, x.name); }); buf = XLSX.write(wb, {type: 'array', bookType: 'xlsx', compression: true}); }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      a.download = `VPACK_Backup_${stamp}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
       try { await API.setMeta('last_backup', {at: new Date().toISOString(), by: Office.user?.email || '', rows: total}); } catch {}
       prog.textContent = `✓ สำรองแล้ว ${fmtN(total)} แถว` + (miss.length ? ` (ข้าม: ${miss.join(', ')})` : '');
       this.showLast();
