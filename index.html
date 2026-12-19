@@ -1145,7 +1145,7 @@ const Demo = {
   async backupData(){ const d = this.db(), m = this.m(), calc = await this.calc(), stock = await this.stockView('');
     const map = {work_orders: d.wo, v_job_progress: calc, v_stock: stock, production_logs: d.prod_logs, qc_logs: d.qc_logs, scan_inbox: d.inbox,
       customers: m.customers, products: m.products, raw_materials: m.raw_materials, suppliers: m.suppliers, lookups: m.lookups, employees: d.emp,
-      deleted_work_orders: d.deleted || [], carry_links: d.carry_links || [], so_headers: d.so_h || [], so_items: d.so_i || [], fc_po: d.fc || [], deliveries: d.dlv || [], fc_monthly: d.fcm || []};
+      deleted_work_orders: d.deleted || [], carry_links: d.carry_links || [], so_headers: d.so_h || [], so_items: d.so_i || [], fc_po: d.fc || [], deliveries: d.dlv || [], fc_monthly: d.fcm || [], app_meta: Object.entries(d.meta || {}).map(([key, value]) => ({key, value}))};
     const res = {}; BACKUP_TABLES.forEach(([name, t]) => res[name] = map[t] || []); return res; },
   async getMeta(k){ return (this.db().meta || {})[k] ?? null; },
   async speedData(){ const d = this.db();
@@ -1459,7 +1459,8 @@ const Live = {
     return out; },
   async backupData(onStep){ const res = {};
     for (const [name, t, order] of BACKUP_TABLES) { onStep && onStep(name);
-      try { res[name] = await this.fetchTable(t, order); } catch (e) { res[name] = null; } }
+      // กันค้าง: ตารางไหนดึงเกิน 90 วินาที ข้ามไป (ไฟล์สำรองยังได้ตารางอื่นครบ)
+      try { res[name] = await Promise.race([this.fetchTable(t, order), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 90000))]); } catch (e) { res[name] = null; } }
     return res; },
   async speedData(){
     const sel = 'job_ticket,step,speed,employee_name';
@@ -1471,7 +1472,6 @@ const Live = {
     for (let k = 0; k < jobs.length; k += 150) wo.push(...this.chk(await this.sb.from('work_orders').select(SPEED_WO).in('job_ticket', jobs.slice(k, k + 150))));
     return {logs: L, wo};
   },
-  async woBrief(jobs){ const out = []; for (let k = 0; k < jobs.length; k += 150) out.push(...this.chk(await this.sb.from('work_orders').select('job_ticket,customer_name,product_name,machine,diecut_machine').in('job_ticket', jobs.slice(k, k + 150)))); return out; },
   async progressOpen(){ return (await this.pageAll(() => this.sb.from('v_job_progress').select('*').eq('closed', false).eq('cancelled', false).order('job_ticket'))).map(r => stockOnlyFix(r)); },
   async woBrief(jobs){ let out = []; for (let k = 0; k < jobs.length; k += 150) out = out.concat(this.chk(await this.sb.from('work_orders').select('job_ticket,customer_name,product_name,machine,diecut_machine').in('job_ticket', jobs.slice(k, k + 150)))); return out; },
   async lastQc(jobs){ let out = []; for (let k = 0; k < jobs.length; k += 150) out = out.concat(await this.pageAll(() => this.sb.from('qc_logs').select('job_ticket,employee_name,status,logged_at').in('job_ticket', jobs.slice(k, k + 150)).order('logged_at')));
@@ -3654,7 +3654,8 @@ const Maint = {
   },
   cell(v){
     if (v === null || v === undefined) return '';
-    if (typeof v === 'object') return JSON.stringify(v);
+    if (typeof v === 'object') { const j = JSON.stringify(v); return j.length > 32000 ? j.slice(0, 32000) + ' …(ยาวเกิน 32,000 ตัวอักษร Excel เก็บไม่ได้ ตัดท้าย)' : j; }   // Excel 1 ช่องเก็บได้ไม่เกิน 32,767 ตัวอักษร
+    if (typeof v === 'string' && v.length > 32000) return v.slice(0, 32000) + ' …(ตัดท้าย)';
     if (typeof v === 'string') { const m = v.match(/^(\d{4})-(\d{2})-(\d{2})(T(\d{2}):(\d{2}))?/); if (m && v.length <= 40) return m[4] ? fmtT(v) : isoToTh(v); }
     if (typeof v === 'boolean') return v ? '✓' : '';
     return v;
@@ -3664,6 +3665,7 @@ const Maint = {
     try {
       prog.textContent = 'กำลังเตรียม…'; await this.loadXlsx();
       const data = await API.backupData(n => prog.textContent = 'กำลังดึง ' + n + ' …');
+      prog.textContent = 'กำลังสร้างไฟล์ Excel …'; await new Promise(r => setTimeout(r, 50));
       const wb = XLSX.utils.book_new(); let total = 0; const miss = [];
       for (const [name] of BACKUP_TABLES) {
         const rows = data[name]; if (rows === null) { miss.push(name); continue; }
@@ -3677,11 +3679,12 @@ const Maint = {
         XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31)); total += rows.length;
       }
       const now = new Date(Date.now() + 7*3600e3), stamp = `${pad2(now.getUTCDate())}-${pad2(now.getUTCMonth()+1)}-${now.getUTCFullYear()+543}_${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}`;
-      XLSX.writeFile(wb, `VPACK_Backup_${stamp}.xlsx`);
+      prog.textContent = 'กำลังบันทึกไฟล์ …'; await new Promise(r => setTimeout(r, 50));
+      XLSX.writeFile(wb, `VPACK_Backup_${stamp}.xlsx`, {compression: true});
       try { await API.setMeta('last_backup', {at: new Date().toISOString(), by: Office.user?.email || '', rows: total}); } catch {}
       prog.textContent = `✓ สำรองแล้ว ${fmtN(total)} แถว` + (miss.length ? ` (ข้าม: ${miss.join(', ')})` : '');
       this.showLast();
-    } catch (e) { prog.textContent = ''; toast('สำรองข้อมูลไม่ได้: ' + e.message); }
+    } catch (e) { prog.innerHTML = `<span style="color:#b91c1c">สำรองข้อมูลไม่ได้: ${esc(e.message)}</span>`; toast('สำรองข้อมูลไม่ได้: ' + e.message, 8000); }
     btn.disabled = false;
   },
   async loadDel(){
