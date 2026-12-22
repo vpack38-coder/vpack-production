@@ -4767,7 +4767,7 @@ const BossPage = {
         ${card('🖨️', 'ยอดพิมพ์วันนี้', fmtN(prToday), ' ดวง', `เดือนนี้ ${fmtN(prMonth)} ดวง`, '#0f6cbd', 'daily')}
         ${card('🔍', 'ผ่าน QC เดือนนี้', fmtN(qcMonth), ' ดวง', `QC จบ ${fmtN(Q.filter(x => x.status === 'ส่งยอดสุดท้าย (จบ JOB)').length)} JOB`, '#15803d', 'daily')}
         ${card('📦', 'สต็อกคงเหลือ', fmtN(stock), ' ดวง', `${fmtN(prod.size)} สินค้า`, '#7c3aed', 'aging')}
-        ${PP ? `<div class="bp-card" style="--c:#a21caf" id="bpPaper"><span>📦 กระดาษ รอสั่ง / รอของเข้า</span><b>${ppWait.length}<em> รอสั่ง</em> · ${ppOrd.length}<em> รอเข้า</em></b><small>${ppOrd.filter(r => r.eta && r.eta < t).length ? `⚠ เลยกำหนดเข้า ${ppOrd.filter(r => r.eta && r.eta < t).length} รายการ` : ppOrd.filter(r => r.eta).map(r => `${r.paper_code} เข้า ${fmtD(r.eta)}`).slice(0, 2).join(' · ') || 'แตะเพื่อดูรายการ'}</small></div>` : ''}
+        ${PP ? `<div class="bp-card" style="--c:#a21caf" id="bpPaper"><span>📦 กระดาษ รอสั่ง / รอของเข้า</span><b>${ppWait.length}<em> รอสั่ง</em> · ${ppOrd.length}<em> รอเข้า</em></b><small>${ppOrd.filter(r => r.eta && r.eta < t).length ? `⚠ เลยกำหนดเข้า ${ppOrd.filter(r => r.eta && r.eta < t).length} รายการ` : ppOrd.filter(r => r.eta).map(r => `${esc(r.paper_code)} เข้า ${fmtD(r.eta)}`).slice(0, 2).join(' · ') || 'แตะเพื่อดูรายการ'}</small></div>` : ''}
         ${card('🐢', 'สต็อกค้างเกิน 180 วัน', fmtN(old), ' ดวง', stock ? `${(old / stock * 100).toFixed(1)}% ของสต็อก` : '', old ? '#b45309' : '#16a34a', 'aging')}
       </div>
       <div class="bp-grid">
