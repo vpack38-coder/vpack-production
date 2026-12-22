@@ -669,6 +669,7 @@ table.trk.xl .b-paper{background:#ebe5f6}
 table.trk.xl .b-pend{background:#fafafa}
 table.trk.xl td.c-ok{background:#c6efce;color:#006100;text-align:center}
 table.trk.xl td.c-ok2{background:#e6f6e9;color:#2e7d32;text-align:center}
+table.trk.xl td.c-stk{background:#7dbfb8;color:#0f3d39;text-align:center;font-weight:600}   /* ใช้สต็อก / ส่งจากสต็อก = เขียวขี้นกการเวก */
 table.trk.xl td.c-no{background:#ffc7ce;color:#9c0006;text-align:center}
 table.trk.xl td.c-run{background:#ffeb9c;color:#9c5700;text-align:center}
 table.trk.xl tbody tr:nth-child(even) td:not(.c-ok):not(.c-no):not(.c-run){filter:brightness(.97)}
@@ -703,6 +704,7 @@ tr.qp-run td{background:#fffbeb}.qp-mv{padding:2px 9px}.qp-mv:disabled{opacity:.
 .pp-film{display:inline-block;background:#e0f2fe;color:#075985;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:600}
 .md-bar i.b0{background:#f87171}.md-bar i.b25{background:#fb923c}.md-bar i.b50{background:#facc15}.md-bar i.b75{background:#a3d94a}.md-bar i.b100{background:linear-gradient(90deg,#22c55e,#16a34a)}
 .st-ok2{background:#e6f6e9;color:#2e7d32;border:1px dashed #86c99a}
+.st-stk{background:#7dbfb8;color:#0f3d39;border:1px solid #5fa9a1}
 .md-n{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#475569;flex-wrap:wrap}
 .md-empty{color:#94a3b8;font-size:13px;text-align:center;padding:14px 0}
 tr.md-subt td{background:#f1f5f9;font-size:12px} tr.md-tot td{background:#e2e8f0}
@@ -3745,7 +3747,7 @@ const MachineDash = {
     const by = m => pick.filter(r => (r.machine || '(ไม่ระบุเครื่อง)') === m);
     if (pick.some(r => !r.machine)) machines.push('(ไม่ระบุเครื่อง)');
     const pct = r => { const o = +r.order_qty || 0, d = Math.max(+r.prod_qty || 0, +r.print_qty || 0); return o ? Math.min(100, Math.round(d / o * 100)) : 0; };
-    const stc = v => /ปั๊มเปล่า|ใช้สต็อก/.test(v || '') ? 'st-ok2' : isPause(v) ? 'st-pause' : /กำลัง|ทยอย/.test(v || '') ? 'st-run' : /ยังไม่เริ่ม/.test(v || '') ? 'st-no' : 'st-ok';
+    const stc = v => /ใช้สต็อก|ส่งจากสต็อก/.test(v || '') ? 'st-stk' : /ปั๊มเปล่า/.test(v || '') ? 'st-ok2' : isPause(v) ? 'st-pause' : /กำลัง|ทยอย/.test(v || '') ? 'st-run' : /ยังไม่เริ่ม/.test(v || '') ? 'st-no' : 'st-ok';
     const bar = p => p >= 100 ? 'b100' : p >= 75 ? 'b75' : p >= 50 ? 'b50' : p >= 25 ? 'b25' : 'b0';
     const card = m => { const js = by(m).sort((a, b) => (isRun(b) - isRun(a)) || (isP(b) - isP(a))), run = rows.filter(r => (r.machine || '(ไม่ระบุเครื่อง)') === m && isRun(r)).length, pz = rows.filter(r => (r.machine || '(ไม่ระบุเครื่อง)') === m && isP(r)).length, q = rows.filter(r => (r.machine || '(ไม่ระบุเครื่อง)') === m && isQueue(r)).length;
       return `<div class="md-card ${run ? 'busy' : 'idle'}"><div class="md-h"><b>${esc(m)}</b><span class="md-badge">${run ? `🟢 กำลังทำ ${run} งาน` : '⚪ ว่าง'}${pz ? ` · ⏸ พัก ${pz} งาน` : ''}</span></div>
@@ -6811,7 +6813,7 @@ const Office = {
   drawProgress(){
     this.pfil ||= {};
     const rows = this.pFiltered(), C = this.PCOLS;
-    const stc = v => /ปั๊มเปล่า|ใช้สต็อก/.test(v) ? 'c-ok2' : isPause(v) ? 'c-pause' : /เสร็จ|จบ JOB/.test(v) ? 'c-ok' : /กำลัง|ทยอย|ส่ง QC|ปรู๊ฟ/.test(v) ? 'c-run' : /ยังไม่เริ่ม/.test(v) ? 'c-no' : '';
+    const stc = v => /ใช้สต็อก|ส่งจากสต็อก/.test(v) ? 'c-stk' : /ปั๊มเปล่า/.test(v) ? 'c-ok2' : isPause(v) ? 'c-pause' : /เสร็จ|จบ JOB/.test(v) ? 'c-ok' : /กำลัง|ทยอย|ส่ง QC|ปรู๊ฟ/.test(v) ? 'c-run' : /ยังไม่เริ่ม/.test(v) ? 'c-no' : '';
     const ed = (r, c) => `<input class="ed" data-j="${esc(r.job_ticket)}" data-f="${c}" value="${r[c] === null || r[c] === undefined ? '' : (c === 'track_note' ? esc(r[c]) : fmtN(r[c]))}" ${c === 'track_note' ? '' : 'inputmode="decimal"'}>`;
     const cell = (r, [k, , t, band]) => {
       const num = ['num','pct'].includes(t) || (t === 'ed' && k !== 'track_note') ? ' num' : '';
