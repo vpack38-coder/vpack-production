@@ -930,10 +930,12 @@ const qHit = (text, q) => { q = String(q || '').toLowerCase().trim(); if (!q) re
 const noteWithExpr = (note, expr) => { note = (note || '').trim(); return !expr || note.includes(expr) ? note : note ? `${expr} · ${note}` : expr; };
 function exprInput(el, out){ if (!el) return; const show = () => { const r = qtyExpr(el.value); if (out) out.innerHTML = r.err ? '<span style="color:var(--bad)">สูตรไม่ถูกต้อง</span>' : r.expr ? `= <b>${fmtN(r.v)}</b>` : ''; };
   el.addEventListener('input', () => { const v = el.value.replace(/[^\d.,+\-*/()xX× ]/g, ''); if (v !== el.value) el.value = v; show(); }); show(); }
-// งาน Rotary ไม่มีตัวนับ: ช่างใส่จำนวนม้วนใหญ่ → ประมาณยอดดวง = ม้วน × ความยาว × ตัวหาร × ดวงแนวขวาง × แถว ÷ repeat
-const rollLen = w => { const m = String(w?.remark || '').match(/ม้วน(?:ละ)?\s*([\d,]+(?:\.\d+)?)\s*(?:เมตร|ม\.)/); return m ? +m[1].replace(/,/g, '') : 1000; };
-const rollEst = (w, rolls, len) => { const rp = +w?.repeat_mm, a = +w?.across || 1, r = +w?.die_rows || 1, dv = +w?.run_div || 1000;
-  return rp > 0 && rolls > 0 && len > 0 ? Math.round(rolls * len * dv * a * r / rp) : null; };
+// งาน Rotary ไม่มีตัวนับ: ช่างใส่จำนวนม้วนใหญ่ → ประมาณยอดดวง = ม้วน × ความยาว(ม.) × 1000 (ม.→มม.) × ดวงแนวขวาง × แถว ÷ repeat(มม.)
+// ความยาวม้วนเริ่มต้น: หมายเหตุใบสั่งผลิต "ม้วนละ xxx เมตร" > เครื่องโรตารี่ 800 ม. > เครื่องอื่น 1000 ม.
+// (ไม่ใช้ "÷800" ของใบสั่งผลิต — ค่านั้นเป็นสูตรเผื่อกระดาษ ถ้าเอามาใช้ตรงนี้จะหักซ้ำ)
+const rollLen = w => { const m = String(w?.remark || '').match(/ม้วน(?:ละ)?\s*([\d,]+(?:\.\d+)?)\s*(?:เมตร|ม\.)/); return m ? +m[1].replace(/,/g, '') : /rotary|โรตารี่/i.test((w?.machine || '') + ' ' + (w?.diecut_machine || '')) ? 800 : 1000; };
+const rollEst = (w, rolls, len) => { const rp = +w?.repeat_mm, a = +w?.across || 1, r = +w?.die_rows || 1;
+  return rp > 0 && rolls > 0 && len > 0 ? Math.round(rolls * len * 1000 * a * r / rp) : null; };
 const QC_WORKERS = ['อรนุช', 'อำนาจ'];   // คนทำ QC จริง (ไม่นับคนที่สแกนยอดส่งแทน)
 const PAUSE_ST = 'พักงาน (ถูกแทรก)', isPause = v => /พักงาน/.test(v || '');
 const DEPT = {
