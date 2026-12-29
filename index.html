@@ -203,6 +203,10 @@ table.sh-cmp th,table.sh-cmp td{padding:2px 7px!important;line-height:1.35}table
 .ot-j{display:inline-block;margin:1px 4px 1px 0;padding:1px 7px;border-radius:6px;background:#ede9fe;border-left:3px solid #7c3aed;font-size:12px;cursor:pointer;white-space:nowrap}
 .ot-j.late{background:#fef3c7;border-color:#d97706}.ot-j.cont{background:#f1f5f9;border-color:#94a3b8;color:#334155}.ot-j small{color:#64748b}
 .qc-need{background:#fef3c7;border:2px solid #d97706;color:#78350f;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:15px;line-height:1.5}
+.ys-dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}.ys-ch{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px 4px}
+.ys-ch .ys-t{font-weight:700;color:#1f3a68;font-size:13px;margin-bottom:2px}.ys-ch svg{width:100%;height:auto;display:block;font-family:inherit}.ys-ch g:hover path{opacity:.8}
+.ys-dash.one{grid-template-columns:1fr}.ys-dash.ys-print{gap:3mm;margin:0 0 3mm}.ys-dash.ys-print .ys-ch{border:.5px solid #cbd5e1;border-radius:0;padding:1.5mm 2mm;break-inside:avoid}
+@media (max-width:900px){.ys-dash{grid-template-columns:1fr}}
 .cal-d.today{border-color:#1e3a8a;box-shadow:0 0 0 3px #c7d2fe}
 @media (max-width:900px){.cal-yr{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-g.wk{grid-template-columns:1fr}.cal-g.wk .cal-d{min-height:0}}
 dialog.wide{max-width:min(1500px,96vw);width:96vw}dialog.wide .tbl-wrap{max-height:74vh!important}dialog.wide td.pn{min-width:300px}dialog.wide td.cu{min-width:220px}
@@ -3965,10 +3969,17 @@ const PivotRpt = {
     T.pct = T.prod ? T.waste / T.prod * 100 : 0; T.share = 100;
     return {rows, T};
   },
+  // กราฟ 2 ช่อง: ของเสีย → ยอดของเสีย + % เสีย · กระดาษ → รวมเมตร + จำนวน JOB
+  dash(rows, o, dimL){ if (rows.length < 2) return ''; const { vbar, hbar, short } = Kpi.charts(), W = this.mode === 'waste', tl = o.dim === 'ym';
+    const g = (lab, key, col, unit, f) => { let it = rows.map(r => ({l: String(r.key), v: +r[key] || 0, s: `${r.jobs} JOB`})).filter(x => tl || x.v);
+      if (tl) return vbar(lab, it.slice(-24).map(x => ({l: x.l, v: x.v})), col, unit, f);
+      return hbar(`${lab} — 10 อันดับ (${dimL})`, it.sort((a, b) => b.v - a.v).slice(0, 10), col, unit, x => unit === '%' ? x.v.toFixed(2) + '%' : short(x.v)); };
+    return `<div class="ys-dash">${W ? g('ของเสีย (ดวง)', 'waste', '#ec4647', 'ดวง', fmtN) + g('% เสีย', 'pct', '#f47230', '%', v => (+v).toFixed(2)) : g('รวมเมตร', 'meter', '#257de0', 'เมตร', fmtN) + g('จำนวน JOB', 'jobs', '#6a4ce2', 'JOB', fmtN)}</div>`; },
   fmt(k, v){ return k === 'pct' || k === 'share' ? (+v || 0).toFixed(2) + '%' : k === 'sqm' || k === 'meter' ? fmtN(Math.round(v)) : fmtN(v); },
   draw(o){
     const C = this.CFG[this.mode], {rows, T} = this.calc(o), mx = Math.max(...rows.map(r => +r[C.bar] || 0), 0.0001), dimL = C.dims.find(d => d[0] === o.dim)[1];
-    $('#pvBody').innerHTML = `<div class="card tbl-wrap trk-wrap"><table class="trk pv-t"><thead><tr><th>${dimL}</th>${C.cols.map(([k, l]) => `<th class="num">${l}</th>`).join('')}<th style="width:28%"></th></tr></thead><tbody>
+    const dash = this.dash(rows, o, dimL);
+    $('#pvBody').innerHTML = dash + `<div class="card tbl-wrap trk-wrap"><table class="trk pv-t"><thead><tr><th>${dimL}</th>${C.cols.map(([k, l]) => `<th class="num">${l}</th>`).join('')}<th style="width:28%"></th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr data-i="${i}" class="pv-r"><td><b>${esc(r.key)}</b></td>${C.cols.map(([k]) => `<td class="num ${k === 'pct' && r.pct > T.pct * 1.5 && r.pct > 3 ? 'stock-neg' : ''}">${this.fmt(k, r[k])}</td>`).join('')}
         <td><div class="pv-bar ${this.mode}"><i style="width:${Math.max(0, (+r[C.bar] || 0) / mx * 100)}%"></i></div></td></tr>`).join('') || `<tr><td colspan="${C.cols.length + 2}" class="wt-info">ไม่มีข้อมูลในช่วงนี้</td></tr>`}
       <tr class="md-tot"><td><b>รวมทั้งหมด</b></td>${C.cols.map(([k]) => `<td class="num"><b>${this.fmt(k, T[k])}</b></td>`).join('')}<td></td></tr></tbody></table></div>
@@ -3989,7 +4000,7 @@ const PivotRpt = {
   print(o){
     this.draw(o); const {rows, T, dimL} = this.last, C = this.CFG[this.mode];
     const html = `<div class="rpt"><div class="rpt-h"><div><b>V-Packaging</b><h2>${C.title} แยกตาม${esc(dimL)}</h2></div><div class="rpt-meta">JOB เดือน ${ymLabel(o.from)} – ${ymLabel(o.to)}<br>พิมพ์เมื่อ ${fmtT(new Date().toISOString())}</div></div>
-      <table><thead><tr><th>${esc(dimL)}</th>${C.cols.map(([, l]) => `<th class="num">${l}</th>`).join('')}</tr></thead><tbody>
+      ${this.dash(rows, o, dimL).replace(/class="ys-dash/, 'class="ys-dash ys-print')}<table><thead><tr><th>${esc(dimL)}</th>${C.cols.map(([, l]) => `<th class="num">${l}</th>`).join('')}</tr></thead><tbody>
       ${rows.map(r => `<tr><td>${esc(r.key)}</td>${C.cols.map(([k]) => `<td class="num">${this.fmt(k, r[k])}</td>`).join('')}</tr>`).join('')}
       <tr class="sub"><td style="text-align:left"><b>รวมทั้งหมด</b></td>${C.cols.map(([k]) => `<td class="num"><b>${this.fmt(k, T[k])}</b></td>`).join('')}</tr></tbody></table></div>`;
     RptPrint.go({title: C.title, orient: 'portrait', fs: o.fs, font: o.font}, html);
@@ -4290,6 +4301,7 @@ const Kpi = {
     if (!force && this._jobs && Date.now() - this._at < 120000) return this._jobs;
     this._jobs = await API.kpiJobs(); this._at = Date.now(); return this._jobs; },
   VIEWS: {
+    yearsum: {t: 'สรุปผลงานประจำปี', range: true, dims: [['dash','📊 Dashboard + 10 อันดับ (ตามยอดสั่ง)'], ['job','📊 Dashboard + 10 อันดับ (ตามจำนวน JOB)'], ['allcust','📋 ละเอียด: ทุกลูกค้า'], ['custmon','📋 ละเอียด: ลูกค้า × เดือน'], ['allprod','📋 ละเอียด: ทุกสินค้า']]},
     ontime:  {t: 'รายงานส่งงานตรงเวลา', range: true,  dims: [['ym','เดือน (ที่เสร็จ)'], ['customer_name','ลูกค้า'], ['machine','เครื่องพิมพ์']]},
     backlog: {t: 'รายงานงานค้างตามกำหนดส่ง', range: false, dims: [['machine','เครื่องพิมพ์'], ['customer_name','ลูกค้า'], ['product','สินค้า']]},
     aging:   {t: 'รายงานสต็อกค้างนาน', range: false, dims: [['product','ลูกค้า + สินค้า'], ['customer_name','ลูกค้า']]},
@@ -4308,7 +4320,7 @@ const Kpi = {
     if (k === 'y0') return [iso(y, 1, 1), t];
     if (k === 'all') return ['2020-01-01', t];
     return null; },
-  opts(v){ const V = this.VIEWS[v], def = {dim: V.dims[0][0], pre: v === 'daily' ? 'd7' : v === 'shipr' ? 'm0' : 'm3', from: '', to: '', step: 'พิมพ์', minAge: 0, fs: 9, orient: ['daily', 'backlog', 'shipr', 'shipbl'].includes(v) ? 'landscape' : 'portrait'};
+  opts(v){ const V = this.VIEWS[v], def = {dim: V.dims[0][0], pre: v === 'daily' ? 'd7' : v === 'shipr' ? 'm0' : v === 'yearsum' ? 'y0' : 'm3', from: '', to: '', step: 'พิมพ์', minAge: 0, fs: 9, orient: ['daily', 'backlog', 'shipr', 'shipbl'].includes(v) ? 'landscape' : 'portrait'};
     const o = {...def, ...store.get('vp_kpi_' + v, {})}; if (!V.dims.some(d => d[0] === o.dim)) o.dim = def.dim;
     const p = this.preset(o.pre); if (p) [o.from, o.to] = p; return o; },
 
@@ -4387,6 +4399,7 @@ const Kpi = {
   draw(o){
     const R = this.R; this.applyF();
     $('#kpBody').innerHTML = `${R.cards ? `<div class="hr-cards">${R.cards.map(([l, v, s, c]) => `<div class="hc" style="--c:${c}"><span>${esc(l)}</span><b>${v}</b><small>${esc(s || '')}</small></div>`).join('')}</div>` : ''}
+      ${R.dash ?? (R._ad ??= this.autoDash(R))}
       ${R.main ? `${R.main.title ? `<h4 class="kp-h">${esc(R.main.title)}</h4>` : ''}<div class="card tbl-wrap trk-wrap">${this.tbl(R.main, true)}</div>` : ''}
       ${(R.extra || []).map(T => `<h4 class="kp-h">${esc(T.title)}</h4><div class="card tbl-wrap" style="max-height:60vh">${this.tbl(T, true)}</div>`).join('')}
       <div class="hint" style="margin-top:8px;line-height:1.6">${R.note || ''}${R.main?.lists ? (this.v === 'shipr' ? ' · คลิกแถวเพื่อดูรายการส่งของ' : ' · คลิกแถวเพื่อดูรายการ JOB') : ''}</div>`;
@@ -4427,7 +4440,7 @@ const Kpi = {
     const R = this.R, V = this.VIEWS[this.v];
     const cards = R.cards ? `<table style="margin-bottom:3mm"><tr>${R.cards.map(([l, v, s]) => `<td style="border:.5px solid #cbd5e1;padding:1.5mm 2mm;vertical-align:top"><div style="font-size:.85em;color:#475569">${esc(l)}</div><div style="font-size:1.35em;font-weight:700;color:#1f3a68">${String(v).replace(/<em>/g, '<span style="font-size:.7em;font-weight:400;color:#475569">').replace(/<\/em>/g, '</span>')}</div><div style="font-size:.8em;color:#64748b">${esc(s || '')}</div></td>`).join('')}</tr></table>` : '';
     const html = `<div class="rpt"><div class="rpt-h"><div><b>V-Packaging</b><h2>${esc(R.custView ? 'รายการสินค้าค้างส่ง' : V.t)}</h2></div><div class="rpt-meta">${R.custView ? `ข้อมูล ณ วันที่ ${isoToTh(todayISO())}` : esc(this.rangeTxt(o))}<br>${esc(R.sub || '')}<br>พิมพ์เมื่อ ${fmtT(new Date().toISOString())}</div></div>
-      ${cards}${R.main ? (R.main.title ? `<div style="font-weight:700;color:#1f3a68;margin:2mm 0 1mm">${esc(R.main.title)}</div>` : '') + this.tbl(R.main, false, o.band === 'off') : ''}
+      ${cards}${(R.dash ?? (R._ad ??= this.autoDash(R))).replace(/class="ys-dash/, 'class="ys-dash ys-print')}${R.main ? (R.main.title ? `<div style="font-weight:700;color:#1f3a68;margin:2mm 0 1mm">${esc(R.main.title)}</div>` : '') + this.tbl(R.main, false, o.band === 'off') : ''}
       ${(R.extra || []).map(T => `<div style="font-weight:700;color:#1f3a68;margin:4mm 0 1mm">${esc(T.title)}</div>${this.tbl(T, false, o.band === 'off')}`).join('')}
       ${R.note ? `<div class="rpt-note" style="color:#64748b">${R.note.replace(/<[^>]+>/g, '')}</div>` : ''}</div>`;
     RptPrint.go({title: R.fname || V.t, orient: o.orient, fs: o.fs, font: o.font}, html);
@@ -4520,6 +4533,131 @@ const Kpi = {
       detailCols: [['job_ticket','JOB'], ['customer_name','ลูกค้า'], ['product_name','สินค้า'], ['stock_qty','สต็อก (ดวง)', 1, r => fmtN(r.stock_qty)], ['_since','เข้าสต็อก', 0, r => fmtD(r._since)], ['_age','อายุ (วัน)', 1, r => fmtN(r._age)]],
       note: 'สต็อก = ยอดคงเหลือต่อ JOB (เหมือนหน้า "สต็อกตามสินค้า") · อายุนับจากวันที่ QC ส่งยอดล่าสุดของ JOB นั้น (ถ้าไม่มีใช้วันที่เอกสาร) ถึงวันนี้ · แสดงเฉพาะสินค้าที่สต็อกรวมเป็นบวก'
     };
+  },
+
+  // กราฟ Dashboard (SVG ล้วน ไม่ใช้ไลบรารี) · สีจากชุดสีมาตรฐานที่ผ่านการตรวจตาบอดสี · ชี้เมาส์ดูตัวเลข
+  ysDash(x){
+    const C1 = '#257de0', C2 = '#6a4ce2', C3 = '#00b894', { vbar, hbar, short } = this.charts();
+    const months = x.mk.map(k => ({l: x.ymTh(k), m: x.M.get(k)}));
+    const g1 = vbar('จำนวน JOB ที่เปิดต่อเดือน', months.map(m => ({l: m.l, v: m.m.n})), C1, 'JOB', fmtN);
+    const g2 = vbar('ยอดสั่งผลิตต่อเดือน (ดวง)', months.map(m => ({l: m.l, v: m.m.q})), C2, 'ดวง', fmtN);
+    const t5 = x.top.slice(0, 8).map(([k, c]) => ({l: k, v: x.byJob ? c.n : c.q, s: x.byJob ? `${fmtN(c.q)} ดวง` : `${c.n} JOB`, p: this.pct(c.q, x.oq)}));
+    const g3 = hbar(`ลูกค้า 8 อันดับแรก (${x.byJob ? 'จำนวน JOB' : 'ยอดสั่งผลิต'})`, t5, C1, x.byJob ? 'JOB' : 'ดวง', it => x.byJob ? `${fmtN(it.v)} JOB` : `${short(it.v)} · ${this.f1(it.p)}%`);
+    const mac = [...x.G.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([k, g]) => ({l: k, v: g.n, s: `${fmtN(g.q)} ดวง`}));
+    const g4 = hbar('จำนวน JOB ตามเครื่องพิมพ์', mac, C3, 'JOB', it => `${fmtN(it.v)} JOB`);
+    return `<div class="ys-dash">${g1}${g2}${g3}${g4}</div>`;
+  },
+  // กราฟอัตโนมัติจากตารางหลักของรายงาน (คอลัมน์แรก = ชื่อ, คอลัมน์ตัวเลข 2 ตัวแรก = กราฟ 2 ช่อง)
+  autoDash(R){
+    const T = R.main; if (!T || !T.rows || T.rows.length < 2 || R.mainAll) return '';
+    const { vbar, hbar, short } = this.charts(), num = c => { const r = this.craw(c); const n = typeof r === 'number' ? r : parseFloat(String(r ?? '').replace(/[,%\s]/g, '')); return isFinite(n) ? n : null; };
+    const lab = r => String(this.cv(r[0]) || '(ไม่ระบุ)').replace(/^\d+\.\s*/, '');
+    const PREF = ['% ตรงเวลา', 'รวม JOB', 'ยอดค้างผลิต (ดวง)', 'รวมสต็อก (ดวง)', 'ค้างนานสุด (วัน)', 'เฉลี่ย (วัน)', 'JOB ที่เสร็จ', 'ค้างส่ง (ดวง)', 'ค้างส่ง', 'เลยกำหนด', 'รวม (ดวง)', 'JOB', 'รวม', 'รายการ'];
+    const okC = T.head.map((h, k) => ({h, k})).filter(({h, k}) => k > 0 && h.num && T.rows.some(r => num(r[k])));
+    const cols = [...PREF.map(l => okC.find(c => c.h.l === l)).filter(Boolean), ...okC].filter((c, i, a) => a.indexOf(c) === i).slice(0, 2);
+    if (!cols.length) return '';
+    const timeLike = T.rows.every(r => /^(อา|จ|อ|พ|พฤ|ศ|ส)\.?\s|^\d{1,2}\/\d{1,2}\/\d{4}|^(ม\.ค|ก\.พ|มี\.ค|เม\.ย|พ\.ค|มิ\.ย|ก\.ค|ส\.ค|ก\.ย|ต\.ค|พ\.ย|ธ\.ค)|สัปดาห์|^\d{4}-/.test(lab(r)));
+    const COL = ['#257de0', '#6a4ce2'];
+    const g = cols.map(({h, k}, i) => { const pc = /%/.test(h.l) || T.rows.some(r => /%$/.test(String(this.cv(r[k])))), unit = pc ? '%' : '', f = v => pc ? this.f1(v) : fmtN(v);
+      let items = T.rows.map(r => ({l: lab(r), v: num(r[k]) || 0})).filter(x => timeLike || x.v);
+      if (timeLike) { if (items.length > 31) items = items.slice(-31); return vbar(h.l, items.map(x => ({l: x.l.replace(/^(อา|จ|อ|พ|พฤ|ศ|ส)\.\s+(?=\d)/, '').replace(/^(\d{1,2}\/\d{1,2})\/\d{4}/, '$1'), v: x.v})), COL[i], unit, f); }
+      items = items.sort((a, b) => b.v - a.v).slice(0, 10); return hbar(`${h.l} — 10 อันดับ`, items, COL[i], unit, it => pc ? this.f1(it.v) + '%' : short(it.v)); });
+    return `<div class="ys-dash${g.length === 1 ? ' one' : ''}">${g.join('')}</div>`;
+  },
+  charts(){
+    const INK = '#334155', MUTE = '#94a3b8', GRID = '#e2e8f0', e = esc;
+    const nice = v => { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+    const short = v => v >= 1e6 ? (Math.round(v / 1e5) / 10).toLocaleString('th-TH') + ' ล.' : v >= 1e3 ? Math.round(v / 1e3).toLocaleString('th-TH') + ' พ.' : fmtN(v);
+    // แท่งแนวตั้งรายเดือน
+    const vbar = (title, vals, color, unit, fmtV) => { const W = 560, H = 210, L = 44, B = 26, T = 14, n = Math.max(1, vals.length), mx = nice(Math.max(...vals.map(v => v.v), 0)), bw = Math.min(34, (W - L - 8) / n - 6);
+      const y = v => T + (H - T - B) * (1 - v / mx), ticks = [0, .5, 1].map(f => mx * f);
+      return `<div class="ys-ch"><div class="ys-t">${e(title)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(title)}">
+        ${ticks.map(t => `<line x1="${L}" x2="${W - 4}" y1="${y(t)}" y2="${y(t)}" stroke="${GRID}" stroke-width="1"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="10" fill="${MUTE}">${short(t)}</text>`).join('')}
+        ${vals.map((v, i) => { const cx = L + (i + .5) * (W - L - 8) / n, h = Math.max(0, y(0) - y(v.v));
+          return `<g><title>${e(v.l)}: ${fmtV(v.v)} ${unit}</title><rect x="${cx - bw / 2 - 4}" y="${T}" width="${bw + 8}" height="${H - T - B}" fill="transparent"/>
+            <path d="M${cx - bw / 2},${y(0)} v${-Math.max(0, h - 4)} q0,-4 4,-4 h${bw - 8} q4,0 4,4 v${Math.max(0, h - 4)} z" fill="${color}"/>
+            ${vals.length <= 14 ? `<text x="${cx}" y="${y(v.v) - 4}" text-anchor="middle" font-size="9.5" fill="${INK}">${v.v ? short(v.v) : ''}</text>` : ''}
+            <text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="10" fill="${MUTE}">${e(v.l.split(' ')[0])}</text></g>`; }).join('')}
+        <line x1="${L}" x2="${W - 4}" y1="${y(0)}" y2="${y(0)}" stroke="${MUTE}" stroke-width="1"/></svg></div>`; };
+    // แท่งแนวนอน (อันดับ)
+    const hbar = (title, items, color, unit, lab) => { const W = 560, rh = 22, L = 190, H = items.length * rh + 6, mx = Math.max(...items.map(i => i.v), 1);
+      return `<div class="ys-ch"><div class="ys-t">${e(title)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(title)}">
+        ${items.map((it, i) => { const w = Math.max(2, (W - L - 92) * it.v / mx), yy = 3 + i * rh;
+          return `<g><title>${e(it.l)}: ${fmtN(it.v)} ${unit}${it.s ? ' · ' + it.s : ''}</title><rect x="0" y="${yy}" width="${W}" height="${rh}" fill="transparent"/>
+            <text x="${L - 8}" y="${yy + 14}" text-anchor="end" font-size="10.5" fill="${INK}">${e(it.l.length > 30 ? it.l.slice(0, 29) + '…' : it.l)}</text>
+            <path d="M${L},${yy + 4} h${Math.max(0, w - 4)} q4,0 4,4 v6 q0,4 -4,4 h${-Math.max(0, w - 4)} z" fill="${color}"/>
+            <text x="${L + w + 6}" y="${yy + 14}" font-size="10" fill="${INK}">${lab(it)}</text></g>`; }).join('')}</svg></div>`; };
+    return { vbar, hbar, short };
+  },
+  /* ---------- 📊 สรุปผลงานประจำปี / ช่วงเวลา (นับ JOB ตามวันที่เปิดใบสั่งผลิต) ---------- */
+  async yearsum(o, force){
+    const J = (await this.jobs(force)).filter(r => r.doc_date && r.doc_date >= o.from && r.doc_date <= o.to);
+    const A = J.filter(r => !r.cancelled), cn = s => String(s || '(ไม่ระบุ)').replace(/\s*\(สำนักงานใหญ่\)\s*$/, '').trim();
+    const sum = (L, f) => L.reduce((a, r) => a + (+r[f] || 0), 0), D = A.filter(r => this.done(r));
+    const prod = sum(A, 'eff_prod'), qc = sum(A, 'eff_qc'), oq = sum(A, 'order_qty');
+    const wJ = D.filter(r => +r.eff_prod > 0 && +r.eff_qc > 0), wp = sum(wJ, 'eff_prod'), wq = sum(wJ, 'eff_qc');
+    const onT = D.filter(r => r.due_date && this.finish(r)), ok = onT.filter(r => this.finish(r) <= r.due_date).length;
+    const cust = new Set(A.map(r => cn(r.customer_name))), prodSet = new Set(A.map(r => r.product_code || r.product_name));
+    const cards = [['JOB ที่เปิด', `${fmtN(A.length)}<em> JOB</em>`, J.length - A.length ? `ยกเลิก ${J.length - A.length} JOB (ไม่นับ)` : '', '#0f6cbd'],
+      ['ยอดสั่งผลิตรวม', `${fmtN(oq)}<em> ดวง</em>`, `ลูกค้า ${fmtN(cust.size)} ราย · สินค้า ${fmtN(prodSet.size)} รายการ`, '#7c3aed'],
+      ['JOB ที่เสร็จแล้ว', `${fmtN(D.length)}<em> JOB</em>`, `${this.f1(this.pct(D.length, A.length))}% ของที่เปิด`, '#16a34a'],
+      ['ผลิตได้ / ผ่าน QC', `${fmtN(prod)}<em> / ${fmtN(qc)}</em>`, 'ดวง (นับจากสแกนที่อนุมัติแล้ว)', '#0e7490'],
+      ['ของเสียเฉลี่ย', `${this.f1(this.pct(wp - wq, wp))}<em> %</em>`, `เฉพาะ JOB ที่เสร็จและมียอดครบ ${fmtN(wJ.length)} JOB`, '#dc2626'],
+      ['ส่งตรงเวลา', `${this.f1(this.pct(ok, onT.length))}<em> %</em>`, `${fmtN(ok)} จาก ${fmtN(onT.length)} JOB ที่มีกำหนดส่ง`, '#ca8a04']];
+    // รายเดือน
+    const M = new Map(); J.forEach(r => { const k = this.ymOf(r.doc_date), m = M.get(k) || M.set(k, {n: 0, c: 0, q: 0, d: 0, p: 0, qc: 0, cu: new Set()}).get(k);
+      if (r.cancelled) { m.c++; return; } m.n++; m.q += +r.order_qty || 0; m.p += +r.eff_prod || 0; m.qc += +r.eff_qc || 0; if (this.done(r)) m.d++; m.cu.add(cn(r.customer_name)); });
+    const mk = [...M.keys()].sort();
+    const main = {title: 'สรุปรายเดือน (ตามวันที่เปิดใบสั่งผลิต)', head: [{l: 'เดือน'}, {l: 'JOB ที่เปิด', num: 1}, {l: 'ยอดสั่งผลิต (ดวง)', num: 1}, {l: 'JOB เสร็จแล้ว', num: 1}, {l: 'ผลิตได้ (ดวง)', num: 1}, {l: 'ผ่าน QC (ดวง)', num: 1}, {l: 'ลูกค้า (ราย)', num: 1}, {l: 'ยกเลิก', num: 1}],
+      rows: mk.map(k => { const m = M.get(k); return [this.ymTh(k), m.n, m.q, m.d, m.p, m.qc, m.cu.size, m.c || '']; }),
+      total: ['รวม', A.length, oq, D.length, prod, qc, cust.size, (J.length - A.length) || '']};
+    // 10 อันดับลูกค้า
+    const C = new Map(); A.forEach(r => { const k = cn(r.customer_name), c = C.get(k) || C.set(k, {n: 0, q: 0, qc: 0, p: new Set()}).get(k); c.n++; c.q += +r.order_qty || 0; c.qc += +r.eff_qc || 0; c.p.add(r.product_code || r.product_name); });
+    const byJob = o.dim === 'job', top = [...C.entries()].sort((a, b) => byJob ? b[1].n - a[1].n || b[1].q - a[1].q : b[1].q - a[1].q).slice(0, 10);
+    const tCust = {title: `🏆 ลูกค้า 10 อันดับแรก (${byJob ? 'จำนวน JOB มากสุด' : 'ยอดสั่งผลิตมากสุด'})`, head: [{l: 'อันดับ'}, {l: 'ลูกค้า'}, {l: 'จำนวน JOB', num: 1}, {l: 'สินค้า (รายการ)', num: 1}, {l: 'ยอดสั่งผลิต (ดวง)', num: 1}, {l: '% ของยอดรวม', num: 1}, {l: 'ผ่าน QC (ดวง)', num: 1}],
+      rows: top.map(([k, c], i) => [i + 1, k, c.n, c.p.size, c.q, {t: this.f1(this.pct(c.q, oq)) + '%', n: this.pct(c.q, oq), bar: this.pct(c.q, top[0][1].q)}, c.qc]),
+      total: ['', `รวม 10 อันดับ (${this.f1(this.pct(top.reduce((a, [, c]) => a + c.q, 0), oq))}% ของยอดทั้งหมด)`, top.reduce((a, [, c]) => a + c.n, 0), '', top.reduce((a, [, c]) => a + c.q, 0), '', top.reduce((a, [, c]) => a + c.qc, 0)]};
+    // 10 อันดับสินค้าที่สั่งผลิตบ่อย
+    const P = new Map(); A.forEach(r => { const k = r.product_code || r.product_name || '(ไม่ระบุ)', x = P.get(k) || P.set(k, {n: 0, q: 0, name: r.product_name, cu: cn(r.customer_name)}).get(k); x.n++; x.q += +r.order_qty || 0; });
+    const tp = [...P.entries()].sort((a, b) => b[1].n - a[1].n || b[1].q - a[1].q).slice(0, 10);
+    const tProd = {title: '🔁 สินค้าที่สั่งผลิตบ่อย 10 อันดับ', head: [{l: 'อันดับ'}, {l: 'รหัสสินค้า'}, {l: 'ชื่อสินค้า'}, {l: 'ลูกค้า'}, {l: 'จำนวนครั้ง (JOB)', num: 1}, {l: 'ยอดสั่งรวม (ดวง)', num: 1}],
+      rows: tp.map(([k, x], i) => [i + 1, k === x.name ? '-' : k, x.name || '', x.cu, x.n, x.q])};
+    // ตามเครื่องพิมพ์
+    const G = new Map(); A.forEach(r => { const k = r.machine || '(ไม่ระบุเครื่อง)', g = G.get(k) || G.set(k, {n: 0, q: 0, p: 0, qc: 0, wp: 0, wq: 0}).get(k); g.n++; g.q += +r.order_qty || 0; g.p += +r.eff_prod || 0; g.qc += +r.eff_qc || 0;
+      if (this.done(r) && +r.eff_prod > 0 && +r.eff_qc > 0) { g.wp += +r.eff_prod; g.wq += +r.eff_qc; } });
+    const tMac = {title: '🖨️ แยกตามเครื่องพิมพ์', head: [{l: 'เครื่องพิมพ์'}, {l: 'จำนวน JOB', num: 1}, {l: 'ยอดสั่งผลิต (ดวง)', num: 1}, {l: 'ผลิตได้ (ดวง)', num: 1}, {l: 'ผ่าน QC (ดวง)', num: 1}, {l: '% ของเสีย', num: 1}],
+      rows: [...G.entries()].sort((a, b) => b[1].n - a[1].n).map(([k, g]) => [k, g.n, g.q, g.p, g.qc, g.wp ? this.f1(this.pct(g.wp - g.wq, g.wp)) + '%' : '–'])};
+    // ---- โหมดละเอียด ----
+    const fd = d => d ? fmtD(d) : '', jl = L => L.slice().sort((a, b) => String(b.doc_date).localeCompare(String(a.doc_date)));
+    const det = [['job_ticket','JOB'], ['doc_date','วันที่เปิด', 0, r => fmtD(r.doc_date)], ['product_name','สินค้า'], ['machine','เครื่อง'], ['order_qty','สั่งผลิต', 1, r => fmtN(r.order_qty)], ['eff_qc','ผ่าน QC', 1, r => fmtN(r.eff_qc)], ['due_date','กำหนดส่ง', 0, r => fmtD(r.due_date)]];
+    if (o.dim === 'allcust' || o.dim === 'allprod') {
+      const PR = o.dim === 'allprod', key = r => PR ? (r.product_code || r.product_name || '(ไม่ระบุ)') : cn(r.customer_name), g = new Map();
+      A.forEach(r => (g.get(key(r)) || g.set(key(r), []).get(key(r))).push(r));
+      const st = L => { const d = L.filter(r => this.done(r)), w = d.filter(r => +r.eff_prod > 0 && +r.eff_qc > 0), wp = sum(w, 'eff_prod'), wq = sum(w, 'eff_qc'), t = d.filter(r => r.due_date && this.finish(r)), ok = t.filter(r => this.finish(r) <= r.due_date).length, ds = L.map(r => r.doc_date).sort();
+        return {n: L.length, q: sum(L, 'order_qty'), p: sum(L, 'eff_prod'), qc: sum(L, 'eff_qc'), w: wp ? this.f1(this.pct(wp - wq, wp)) + '%' : '–', ot: t.length ? this.f1(this.pct(ok, t.length)) + '%' : '–', a: ds[0], b: ds.at(-1), pr: new Set(L.map(r => r.product_code || r.product_name)).size, cu: cn(L[0].customer_name), nm: L[0].product_name}; };
+      const keys = [...g.keys()].sort((a, b) => sum(g.get(b), 'order_qty') - sum(g.get(a), 'order_qty'));
+      const head = PR ? [{l: 'รหัสสินค้า'}, {l: 'ชื่อสินค้า'}, {l: 'ลูกค้า'}, {l: 'JOB', num: 1}, {l: 'ยอดสั่ง (ดวง)', num: 1}, {l: 'ผ่าน QC (ดวง)', num: 1}, {l: '% เสีย', num: 1}, {l: 'สั่งครั้งแรก'}, {l: 'สั่งล่าสุด'}]
+        : [{l: 'ลูกค้า'}, {l: 'JOB', num: 1}, {l: 'สินค้า (รายการ)', num: 1}, {l: 'ยอดสั่ง (ดวง)', num: 1}, {l: '% ของยอดรวม', num: 1}, {l: 'ผลิตได้ (ดวง)', num: 1}, {l: 'ผ่าน QC (ดวง)', num: 1}, {l: '% เสีย', num: 1}, {l: 'ส่งตรงเวลา', num: 1}, {l: 'สั่งครั้งแรก'}, {l: 'สั่งล่าสุด'}];
+      const rows = keys.map((k, i) => { const x = st(g.get(k)); return PR ? [k === x.nm ? (x.nm || '-') : k, x.nm || '', x.cu, x.n, x.q, x.qc, x.w, fd(x.a), fd(x.b)]
+        : [`${i + 1}. ${k}`, x.n, x.pr, x.q, {t: this.f1(this.pct(x.q, oq)) + '%', n: this.pct(x.q, oq)}, x.p, x.qc, x.w, x.ot, fd(x.a), fd(x.b)]; });
+      const T = {title: `${PR ? '📦 ทุกสินค้า' : '👥 ทุกลูกค้า'} (${fmtN(keys.length)} ${PR ? 'รายการ' : 'ราย'}) · เรียงตามยอดสั่ง · คลิกแถวเพื่อดูรายการ JOB`, head, rows, lists: keys.map(k => jl(g.get(k))),
+        total: PR ? ['รวม', '', '', A.length, oq, qc, '', '', ''] : ['รวม', A.length, '', oq, '100%', prod, qc, '', '', '', '']};
+      return {sub: `${isoToTh(o.from)} – ${isoToTh(o.to)}`, cards, main: T, detailCols: det, fname: PR ? 'สรุปประจำปี_ทุกสินค้า' : 'สรุปประจำปี_ทุกลูกค้า',
+        note: 'นับ JOB ตาม "วันที่เอกสาร" ของใบสั่งผลิต (ไม่นับ JOB ที่ยกเลิก) · ยอดผลิตได้/ผ่าน QC จากสแกนที่อนุมัติแล้ว · % เสีย และส่งตรงเวลา คิดเฉพาะ JOB ที่เสร็จแล้ว'};
+    }
+    if (o.dim === 'custmon') {
+      const g = new Map(); A.forEach(r => { const k = cn(r.customer_name), m = g.get(k) || g.set(k, {}).get(k), y = this.ymOf(r.doc_date); (m[y] ||= {n: 0, q: 0}); m[y].n++; m[y].q += +r.order_qty || 0; });
+      const keys = [...g.keys()].sort((a, b) => Object.values(g.get(b)).reduce((s, x) => s + x.q, 0) - Object.values(g.get(a)).reduce((s, x) => s + x.q, 0));
+      const cell = x => x ? {t: `${fmtN(x.q)} (${x.n})`, n: x.q} : '';
+      const T = {title: `👥 ยอดสั่งผลิตรายเดือนของทุกลูกค้า · ช่อง = ยอดสั่ง (ดวง) และ (จำนวน JOB)`, head: [{l: 'ลูกค้า'}, ...mk.map(k => ({l: this.ymTh(k), num: 1})), {l: 'รวม', num: 1}],
+        rows: keys.map(k => { const m = g.get(k), t = Object.values(m); return [k, ...mk.map(y => cell(m[y])), {t: `${fmtN(t.reduce((s, x) => s + x.q, 0))} (${t.reduce((s, x) => s + x.n, 0)})`, n: t.reduce((s, x) => s + x.q, 0)}]; }),
+        total: ['รวม', ...mk.map(y => { const m = M.get(y); return m ? `${fmtN(m.q)} (${m.n})` : ''; }), `${fmtN(oq)} (${A.length})`]};
+      return {sub: `${isoToTh(o.from)} – ${isoToTh(o.to)}`, cards, main: T, fname: 'สรุปประจำปี_ลูกค้าxเดือน', note: 'แนะนำพิมพ์แนวนอน · นับ JOB ตามวันที่เอกสารของใบสั่งผลิต (ไม่นับที่ยกเลิก)'};
+    }
+    // ---- Dashboard (กราฟ SVG) ----
+    const dash = this.ysDash({mk, M, top, oq, G, A, D, onT, ok, byJob, ymTh: k => this.ymTh(k)});
+    return {sub: `${isoToTh(o.from)} – ${isoToTh(o.to)}`, cards, dash, main, extra: [tCust, tProd, tMac],
+      note: 'นับ JOB ตาม "วันที่เอกสาร" ของใบสั่งผลิต (ไม่นับ JOB ที่ยกเลิก) · ยอดผลิตได้/ผ่าน QC มาจากสแกนที่อนุมัติแล้ว · ของเสีย = (ผลิตได้ − ผ่าน QC) ÷ ผลิตได้ เฉพาะ JOB ที่เสร็จแล้ว · ส่งตรงเวลา = วันที่เสร็จ (สแกน QC/ผลิตล่าสุด) ไม่เกินกำหนดส่ง · ข้อมูลก่อนเริ่มใช้ระบบ (ต.ค. 2569) มาจากไฟล์ Excel เดิม อาจไม่ครบ'};
   },
 
   /* ---------- 4) ผลผลิตรายวัน (Report_Daily) ---------- */
@@ -5994,7 +6132,7 @@ const JobSum = {
 const Reports = {
   view: store.get('vp_rview', 'machine'),
   page(){
-    $('#page').innerHTML = `<div class="toolbar"><div class="seg" id="rvSeg"><button data-v="machine">🖨️ สถานะเครื่องพิมพ์</button><button data-v="history">📑 ประวัติการเปิดใบสั่งผลิต</button><button data-v="waste">♻️ ของเสีย</button><button data-v="mat">🧻 การใช้กระดาษ</button><button data-v="ontime">✅ ส่งตรงเวลา</button><button data-v="cal">📆 ปฏิทินส่งงาน</button><button data-v="backlog">⏰ งานค้างตามกำหนดส่ง</button><button data-v="aging">📦 สต็อกค้างนาน</button><button data-v="daily">📅 ผลผลิตรายวัน</button><button data-v="lead">⏱ Lead time</button><button data-v="jobsum">📄 สรุปงาน</button>${Office.shipping ? '' : '<button data-v="ot">🌙 โอที</button>'}<button data-v="subcon">🏭 งานซับคอน</button><button data-v="wreason">⚠️ สาเหตุของเสีย</button><button data-v="queue">🗓 คิวเครื่อง</button><button data-v="speed">⚡ ความเร็วเครื่อง</button><button data-v="shipbl">📦 สินค้าค้างส่ง</button><button data-v="shipr">🚚 การจัดส่ง</button></div></div><div id="rpBody"></div>`;
+    $('#page').innerHTML = `<div class="toolbar"><div class="seg" id="rvSeg"><button data-v="machine">🖨️ สถานะเครื่องพิมพ์</button><button data-v="history">📑 ประวัติการเปิดใบสั่งผลิต</button><button data-v="waste">♻️ ของเสีย</button><button data-v="mat">🧻 การใช้กระดาษ</button><button data-v="yearsum">📊 สรุปประจำปี</button><button data-v="ontime">✅ ส่งตรงเวลา</button><button data-v="cal">📆 ปฏิทินส่งงาน</button><button data-v="backlog">⏰ งานค้างตามกำหนดส่ง</button><button data-v="aging">📦 สต็อกค้างนาน</button><button data-v="daily">📅 ผลผลิตรายวัน</button><button data-v="lead">⏱ Lead time</button><button data-v="jobsum">📄 สรุปงาน</button>${Office.shipping ? '' : '<button data-v="ot">🌙 โอที</button>'}<button data-v="subcon">🏭 งานซับคอน</button><button data-v="wreason">⚠️ สาเหตุของเสีย</button><button data-v="queue">🗓 คิวเครื่อง</button><button data-v="speed">⚡ ความเร็วเครื่อง</button><button data-v="shipbl">📦 สินค้าค้างส่ง</button><button data-v="shipr">🚚 การจัดส่ง</button></div></div><div id="rpBody"></div>`;
     document.querySelectorAll('#rvSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === this.view); b.onclick = () => { this.view = b.dataset.v; store.set('vp_rview', this.view); this.page(); }; });
     if (this.view === 'waste' || this.view === 'mat') return PivotRpt.page(this.view);
     if (this.view === 'queue') return QueuePlan.page();
@@ -6362,7 +6500,7 @@ const RPT_FONTS = [['Tahoma','Tahoma'], ['Sarabun','Sarabun (สารบรร�
 const fontSel = (id, v) => `<select id="${id}" class="field" style="width:auto;padding:4px 8px" title="แบบตัวอักษร">${RPT_FONTS.map(([f, l]) => `<option value="${f}" ${f === (v || 'Tahoma') ? 'selected' : ''}>🔤 ${l}</option>`).join('')}</select>`;
 const fsSel = (id, v, list) => `<select id="${id}" class="field" style="width:auto;padding:4px 8px">${(list || [7,8,9,10,11,12,14,16]).map(n => `<option value="${n}" ${+v === n ? 'selected' : ''}>ขนาด ${n} pt</option>`).join('')}</select>`;
 const RptPrint = {
-  css: `.rpt{font-family:Tahoma,Calibri,sans-serif;font-size:10pt;color:#111}\n.rpt-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1f3a68;padding-bottom:2mm;margin-bottom:3mm}\n.rpt-h b{color:#1f3a68}.rpt-h h2{margin:0;font-size:1.5em;color:#1f3a68}\n.rpt-meta{text-align:right;font-size:.9em;color:#334155}\n.rpt table{width:100%;border-collapse:collapse}\n.rpt th{background:#1f3a68;color:#fff;padding:1.5mm 2mm;font-size:.95em;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.rpt td{padding:1.2mm 2mm;border-bottom:.5px solid #cbd5e1;vertical-align:top}\n.rpt .num{text-align:right;white-space:nowrap}\n.rpt .no{width:10mm;text-align:center;color:#64748b}\n.rpt td.stock_qty{font-weight:700;color:#c8102e}\n.rpt td.stock_jobs{font-size:.85em;color:#334155}\n.rpt tr.grp td{background:#e8eef8;font-weight:700;color:#1f3a68;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.rpt tr.sub td{text-align:right;font-size:.9em;border-bottom:1px solid #1f3a68}\n.rpt thead{display:table-header-group}\n.rpt tr{page-break-inside:avoid}\n.rpt tr.kp-poh td{background:#e8eef9 !important;font-weight:700;border-top:1.5px solid #64748b;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.rpt tr.kp-pod td:nth-child(-n+5){background:#fff !important}\n.rpt td.sh-pocell{color:#c8102e;white-space:nowrap}\n.rpt-note{margin-top:3mm;font-size:.9em}\n.rpt-sign{display:flex;justify-content:space-around;margin-top:12mm;font-size:.95em}\n`,
+  css: `.ys-dash{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin:0 0 3mm}.ys-ch{border:.5px solid #cbd5e1;padding:1.5mm 2mm;break-inside:avoid}.ys-ch .ys-t{font-weight:700;color:#1f3a68;margin-bottom:1mm}.ys-ch svg{width:100%;height:auto;display:block}.ys-dash.one{grid-template-columns:1fr}\n.rpt{font-family:Tahoma,Calibri,sans-serif;font-size:10pt;color:#111}\n.rpt-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1f3a68;padding-bottom:2mm;margin-bottom:3mm}\n.rpt-h b{color:#1f3a68}.rpt-h h2{margin:0;font-size:1.5em;color:#1f3a68}\n.rpt-meta{text-align:right;font-size:.9em;color:#334155}\n.rpt table{width:100%;border-collapse:collapse}\n.rpt th{background:#1f3a68;color:#fff;padding:1.5mm 2mm;font-size:.95em;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.rpt td{padding:1.2mm 2mm;border-bottom:.5px solid #cbd5e1;vertical-align:top}\n.rpt .num{text-align:right;white-space:nowrap}\n.rpt .no{width:10mm;text-align:center;color:#64748b}\n.rpt td.stock_qty{font-weight:700;color:#c8102e}\n.rpt td.stock_jobs{font-size:.85em;color:#334155}\n.rpt tr.grp td{background:#e8eef8;font-weight:700;color:#1f3a68;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.rpt tr.sub td{text-align:right;font-size:.9em;border-bottom:1px solid #1f3a68}\n.rpt thead{display:table-header-group}\n.rpt tr{page-break-inside:avoid}\n.rpt tr.kp-poh td{background:#e8eef9 !important;font-weight:700;border-top:1.5px solid #64748b;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.rpt tr.kp-pod td:nth-child(-n+5){background:#fff !important}\n.rpt td.sh-pocell{color:#c8102e;white-space:nowrap}\n.rpt-note{margin-top:3mm;font-size:.9em}\n.rpt-sign{display:flex;justify-content:space-around;margin-top:12mm;font-size:.95em}\n`,
   go(o, html){
     if (this._img) { this._img = false; return RptImage.go(o, html); }
     if (PrintKit.ios) {
