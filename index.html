@@ -6224,7 +6224,7 @@ const JobSum = {
 const Reports = {
   view: store.get('vp_rview', 'machine'),
   page(){
-    $('#page').innerHTML = `<div class="toolbar"><div class="seg" id="rvSeg"><button data-v="machine">🖨️ สถานะเครื่องพิมพ์</button><button data-v="history">📑 ประวัติการเปิดใบสั่งผลิต</button><button data-v="waste">♻️ ของเสีย</button><button data-v="mat">🧻 การใช้กระดาษ</button><button data-v="yearsum">📊 สรุปประจำปี</button><button data-v="ontime">✅ ส่งตรงเวลา</button><button data-v="cal">📆 ปฏิทินส่งงาน</button><button data-v="backlog">⏰ งานค้างตามกำหนดส่ง</button><button data-v="aging">📦 สต็อกค้างนาน</button><button data-v="daily">📅 ผลผลิตรายวัน</button><button data-v="lead">⏱ Lead time</button><button data-v="jobsum">📄 สรุปงาน</button>${Office.shipping ? '' : '<button data-v="ot">🌙 โอที</button>'}<button data-v="subcon">🏭 งานซับคอน</button><button data-v="wreason">⚠️ สาเหตุของเสีย</button><button data-v="queue">🗓 คิวเครื่อง</button><button data-v="speed">⚡ ความเร็วเครื่อง</button><button data-v="shipbl">📦 สินค้าค้างส่ง</button><button data-v="shipr">🚚 การจัดส่ง</button></div></div><div id="rpBody"></div>`;
+    $('#page').innerHTML = `<div class="toolbar"><div class="seg" id="rvSeg"><button data-v="machine">🖨️ สถานะเครื่องพิมพ์</button><button data-v="history">📑 ประวัติการเปิดใบสั่งผลิต</button><button data-v="waste">♻️ ของเสีย</button><button data-v="mat">🧻 การใช้กระดาษ</button><button data-v="yearsum">📊 สรุปประจำปี</button><button data-v="ontime">✅ ส่งตรงเวลา</button><button data-v="cal">📆 ปฏิทินส่งงาน</button><button data-v="backlog">⏰ งานค้างตามกำหนดส่ง</button><button data-v="aging">📦 สต็อกค้างนาน</button><button data-v="daily">📅 ผลผลิตรายวัน</button><button data-v="lead">⏱ Lead time</button><button data-v="jobsum">📄 สรุปงาน</button>${Office.shipping ? '' : '<button data-v="ot">🌙 โอที</button>'}<button data-v="subcon">🏭 งานซับคอน</button><button data-v="wreason">⚠️ สาเหตุของเสีย</button><button data-v="queue">🗓 วางแผนผลิต (คิวเครื่อง)</button><button data-v="speed">⚡ ความเร็วเครื่อง</button><button data-v="shipbl">📦 สินค้าค้างส่ง</button><button data-v="shipr">🚚 การจัดส่ง</button></div></div><div id="rpBody"></div>`;
     document.querySelectorAll('#rvSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === this.view); b.onclick = () => { this.view = b.dataset.v; store.set('vp_rview', this.view); this.page(); }; });
     if (this.view === 'waste' || this.view === 'mat') return PivotRpt.page(this.view);
     if (this.view === 'queue') return QueuePlan.page();
@@ -6446,6 +6446,7 @@ const HomePage = {
       { k:'ship',    ic:'🚚', c:'#0f766e', t:'จัดส่ง (ค้างส่งตาม PO / สต็อก)', go:() => Office.go('ship') },
       { k:'cal',     ic:'📆', c:'#1d4ed8', t:'ปฏิทินส่งงาน', go:() => Office.go('cal') } ]},
     { g:'การผลิต / QC', items:[
+      { k:'plan',    ic:'🗓️', c:'#be185d', t:'วางแผนผลิต (คิวเครื่อง)', go:() => { Reports.view = 'queue'; store.set('vp_rview','queue'); Office.go('reports'); } },
       { k:'inbox',   ic:'📲', c:'#c25a00', t:'ตรวจข้อมูลสแกน', badge:'pending', go:() => Office.go('inbox') },
       { k:'qcrec',   ic:'🔬', c:'#0e6ba8', t:'บันทึก QC / ออก COA', go:() => window.open(location.origin + location.pathname.replace(/[^/]*$/, '') + 'qc.html', '_blank') },
       { k:'oscan',   ic:'📝', c:'#9a3412', t:'บันทึกยอดแทนช่าง (สแกนย้อนหลัง)', go:() => Office.go('oscan') },
